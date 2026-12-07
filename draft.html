@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draft – Fallen Blades (FBL)</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  /* ===== Farben: gleich wie auf der Startseite ===== */
+  :root {
+    --akzent: #D7263D;      /* Teamfarbe / Rote Seite */
+    --blau: #3B82F6;        /* Blaue Seite */
+    --hintergrund: #0E0F12;
+    --karte: #16181D;
+    --platzhalter: #1F2228;
+    --linie: #23252B;
+    --rahmen: #3A3D45;
+    --text: #E8E6E3;
+    --text-leise: #A9A9B2;
+    --label: #8E8E98;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--hintergrund);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  }
+  a { color: var(--text); }
+  a:hover { color: #fff; }
+  .titel-schrift { font-family: Oswald, Bahnschrift, "Arial Narrow", Impact, sans-serif; text-transform: uppercase; }
+  .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+
+  button { font-family: inherit; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 6px;
+    font-weight: 600; font-size: 15px; text-decoration: none; cursor: pointer;
+    border: 1px solid var(--rahmen); background: transparent; color: var(--text);
+  }
+  .btn:hover { border-color: var(--text-leise); }
+  .btn-akzent { background: var(--akzent); border-color: var(--akzent); color: #fff; }
+  .btn-akzent:hover { filter: brightness(1.1); }
+
+  /* Kopfzeile */
+  header { border-bottom: 1px solid var(--linie); }
+  .kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; padding-bottom: 20px; }
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .logo span { font-size: 22px; font-weight: 700; letter-spacing: 2px; }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  nav a { padding: 12px 14px; text-decoration: none; font-weight: 500; font-size: 15px; }
+  nav a.aktiv { color: var(--akzent); }
+
+  /* Titelzeile */
+  .titelzeile { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 40px; padding-bottom: 24px; }
+  .titelzeile h1 { margin: 0; font-size: 48px; font-weight: 700; letter-spacing: 1px; }
+  .titelzeile .liga { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--akzent); }
+  .werkzeuge { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  /* Statuszeile: wer ist dran */
+  .status {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 20px; margin-bottom: 24px; background: var(--karte);
+    border: 1px solid var(--linie); border-radius: 10px;
+  }
+  .status-text { font-size: 17px; font-weight: 600; }
+  .status-text .seite-blau { color: #7FB0FF; }
+  .status-text .seite-rot { color: #FF6B7D; }
+  .status-info { font-size: 14px; color: var(--text-leise); }
+
+  /* Hauptbereich: Blau | Champions | Rot */
+  .feld { display: grid; grid-template-columns: 260px minmax(0, 1fr) 260px; gap: 20px; align-items: start; padding-bottom: 64px; }
+  @media (max-width: 1050px) {
+    .feld { grid-template-columns: 1fr 1fr; }
+    .champ-bereich { grid-column: 1 / -1; order: 3; }
+  }
+  @media (max-width: 600px) {
+    .feld { grid-template-columns: 1fr; }
+  }
+
+  .seite { background: var(--karte); border: 1px solid var(--linie); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .seite.blau { border-top: 4px solid var(--blau); }
+  .seite.rot { border-top: 4px solid var(--akzent); }
+  .seite label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--label); }
+  .teamname {
+    width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--rahmen);
+    background: var(--hintergrund); color: var(--text); font-size: 18px; font-weight: 600; font-family: inherit;
+  }
+  .teamname:focus, .notizen:focus, .suche:focus { outline: 2px solid var(--text-leise); outline-offset: 1px; }
+  .unterlabel { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--label); margin: 4px 0 -6px; }
+
+  .bans { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .picks { display: flex; flex-direction: column; gap: 6px; }
+
+  .slot {
+    position: relative; border: 2px solid var(--linie); background: var(--platzhalter);
+    border-radius: 8px; cursor: pointer; color: var(--text-leise); padding: 0; overflow: hidden;
+  }
+  .slot:hover { border-color: var(--rahmen); }
+  .slot.aktiv { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
+  .slot.ban { aspect-ratio: 1 / 1; }
+  .slot.ban img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(0.6); }
+  .slot.ban.voll::after {
+    content: ""; position: absolute; left: -10%; top: 50%; width: 120%; height: 3px;
+    background: var(--akzent); transform: rotate(-45deg);
+  }
+  .slot.pick { display: flex; align-items: center; gap: 10px; height: 60px; text-align: left; padding-right: 10px; }
+  .slot.pick .bild { width: 56px; height: 56px; flex: 0 0 56px; background: var(--hintergrund); display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .slot.pick img { width: 56px; height: 56px; object-fit: cover; display: block; }
+  .slot.pick .info { display: flex; flex-direction: column; min-width: 0; }
+  .slot.pick .nr { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--label); }
+  .slot.pick .champname { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slot .leeren {
+    position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; border-radius: 4px;
+    background: rgba(0,0,0,0.7); color: #fff; font-size: 14px; line-height: 22px; text-align: center; display: none;
+  }
+  .slot.voll:hover .leeren, .slot.voll:focus-visible .leeren { display: block; }
+
+  /* Champion-Auswahl */
+  .champ-bereich { background: var(--karte); border: 1px solid var(--linie); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .filterzeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .suche {
+    flex: 1 1 220px; padding: 12px 14px; border-radius: 6px; border: 1px solid var(--rahmen);
+    background: var(--hintergrund); color: var(--text); font-size: 15px; font-family: inherit;
+  }
+  .filter { padding: 9px 12px; border-radius: 999px; border: 1px solid var(--rahmen); background: transparent; color: var(--text-leise); font-size: 13px; cursor: pointer; }
+  .filter.an { background: var(--text); color: var(--hintergrund); border-color: var(--text); }
+  .raster {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px;
+    max-height: 640px; overflow-y: auto; padding-right: 4px;
+  }
+  .champ {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px;
+    border: 2px solid transparent; border-radius: 8px; background: transparent; color: var(--text-leise);
+    cursor: pointer; font-size: 11px;
+  }
+  .champ:hover { border-color: var(--rahmen); color: var(--text); }
+  .champ img { width: 60px; height: 60px; border-radius: 6px; display: block; }
+  .champ span { max-width: 68px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .champ:disabled { cursor: not-allowed; opacity: 0.25; }
+  .champ:disabled img { filter: grayscale(1); }
+  .meldung { padding: 24px; text-align: center; color: var(--text-leise); }
+
+  /* Notizen */
+  .notizen-bereich { grid-column: 1 / -1; }
+  .notizen {
+    width: 100%; min-height: 90px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--rahmen);
+    background: var(--karte); color: var(--text); font-size: 15px; font-family: inherit; resize: vertical;
+  }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 12px 18px;
+    background: var(--text); color: var(--hintergrund); border-radius: 8px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .toast.sichtbar { opacity: 1; }
+
+  /* Login / Kein Zugriff */
+  .hinweisbox {
+    max-width: 560px; margin: 64px auto; padding: 40px 32px; text-align: center;
+    background: var(--karte); border: 1px solid var(--linie); border-radius: 14px;
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+  }
+  .hinweisbox h1 { margin: 0; font-size: 40px; }
+  .hinweisbox p { margin: 0; color: var(--text-leise); line-height: 1.6; }
+  .btn-discord { background: #5865F2; border-color: #5865F2; color: #fff; }
+  .btn-discord:hover { filter: brightness(1.1); }
+  .id-box { font-family: Consolas, monospace; font-size: 16px; padding: 10px 14px; background: var(--hintergrund); border: 1px solid var(--rahmen); border-radius: 6px; user-select: all; }
+
+  .nutzer { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-leise); }
+  .nutzer img { width: 32px; height: 32px; border-radius: 50%; }
+  .nutzer button { padding: 8px 12px; font-size: 13px; }
+
+  /* Gespeicherte Drafts */
+  .speichern-zeile { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .titel-feld {
+    flex: 1 1 260px; padding: 12px 14px; border-radius: 6px; border: 1px solid var(--rahmen);
+    background: var(--hintergrund); color: var(--text); font-size: 15px; font-family: inherit;
+  }
+  .titel-feld:focus { outline: 2px solid var(--text-leise); outline-offset: 1px; }
+  .gespeichert { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 12px; }
+  .gespeichert h2 { margin: 16px 0 0; font-size: 28px; font-weight: 600; }
+  .liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .eintrag {
+    background: var(--karte); border: 1px solid var(--linie); border-radius: 10px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .eintrag.offen { border-color: var(--akzent); }
+  .eintrag .titel { font-weight: 600; font-size: 16px; }
+  .eintrag .meta { font-size: 13px; color: var(--label); }
+  .eintrag .icons { display: flex; gap: 3px; flex-wrap: wrap; }
+  .eintrag .icons img { width: 26px; height: 26px; border-radius: 4px; }
+  .eintrag .knoepfe { display: flex; gap: 8px; }
+  .eintrag .knoepfe button { padding: 8px 12px; font-size: 13px; }
+  .btn-loeschen:hover { border-color: var(--akzent); color: #FF6B7D; }
+
+  footer { border-top: 1px solid var(--linie); }
+  footer .container { padding-top: 24px; padding-bottom: 24px; font-size: 13px; color: var(--label); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- ===== KOPFZEILE ===== -->
+<header>
+  <div class="container kopf">
+    <a href="index.html" class="logo">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="4.5" r="2.5" fill="#E8E6E3"></circle>
+        <rect x="16.5" y="7" width="3" height="5" fill="#E8E6E3"></rect>
+        <rect x="9" y="12" width="18" height="2.5" rx="1" fill="#E8E6E3"></rect>
+        <path d="M15 15.5 L21 15.5 L18 34 Z" fill="#D7263D"></path>
+      </svg>
+      <span class="titel-schrift">FBL</span>
+    </a>
+    <nav>
+      <a href="index.html#roster">Team</a>
+      <a href="index.html#spielplan">Spielplan</a>
+      <a href="index.html#suchen">Wir suchen</a>
+      <a href="about.html">About</a>
+      <a href="draft.html" class="aktiv" aria-current="page">Draft</a>
+    </nav>
+    <div class="nutzer" id="nutzer" hidden>
+      <img id="nutzer-bild" alt="" hidden>
+      <span id="nutzer-name"></span>
+      <button type="button" class="btn" id="knopf-abmelden">Abmelden</button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== ANSICHT: LADEN ===== -->
+<div class="container" id="ansicht-laden">
+  <div class="hinweisbox"><p>Einen Moment …</p></div>
+</div>
+
+<!-- ===== ANSICHT: LOGIN ===== -->
+<div class="container" id="ansicht-login" hidden>
+  <div class="hinweisbox">
+    <h1 class="titel-schrift">Team-Bereich</h1>
+    <p>Das Draft-Tool ist nur für Spieler*innen von Fallen Blades. Melde dich mit deinem Discord-Account an.</p>
+    <button type="button" class="btn btn-discord" id="knopf-login">Login mit Discord</button>
+  </div>
+</div>
+
+<!-- ===== ANSICHT: KEIN ZUGRIFF ===== -->
+<div class="container" id="ansicht-kein-zugriff" hidden>
+  <div class="hinweisbox">
+    <h1 class="titel-schrift">Kein Zugriff</h1>
+    <p>Du bist eingeloggt, aber noch nicht freigeschaltet. Schick Lysoqa deine Discord-ID, dann bekommst du Zugriff:</p>
+    <div class="id-box" id="eigene-id">–</div>
+    <button type="button" class="btn" id="knopf-id-kopieren">ID kopieren</button>
+  </div>
+</div>
+
+<main class="container" id="ansicht-tool" hidden>
+  <div class="titelzeile">
+    <div>
+      <p class="liga">Intern · Team-Tool</p>
+      <h1 class="titel-schrift">Draft</h1>
+    </div>
+    <div class="werkzeuge">
+      <button type="button" class="btn" id="knopf-zurueck">Rückgängig</button>
+      <button type="button" class="btn" id="knopf-reset">Neuer Draft</button>
+      <a class="btn" id="knopf-tabelle" href="#" target="_blank" rel="noopener" hidden>Draft-Tabelle öffnen</a>
+      <button type="button" class="btn btn-akzent" id="knopf-link">Link kopieren</button>
+    </div>
+  </div>
+
+  <div class="status" aria-live="polite">
+    <span class="status-text" id="status-text">Lade Champions …</span>
+    <span class="status-info">Klick auf einen Slot, um ihn gezielt zu ändern · × entfernt einen Champion</span>
+  </div>
+
+  <div class="feld">
+    <!-- Blaue Seite -->
+    <section class="seite blau" aria-label="Blaue Seite">
+      <label for="name-blau">Blaue Seite</label>
+      <input class="teamname" id="name-blau" type="text" value="Fallen Blades" maxlength="30">
+      <p class="unterlabel">Bans</p>
+      <div class="bans" id="blau-bans"></div>
+      <p class="unterlabel">Picks</p>
+      <div class="picks" id="blau-picks"></div>
+    </section>
+
+    <!-- Champions -->
+    <section class="champ-bereich" aria-label="Champion-Auswahl">
+      <div class="filterzeile">
+        <label for="suche" class="unterlabel" hidden>Champion suchen</label>
+        <input class="suche" id="suche" type="search" placeholder="Champion suchen …" autocomplete="off">
+      </div>
+      <div class="filterzeile" id="filter"></div>
+      <div class="raster" id="raster"><div class="meldung">Champions werden von Riot geladen …</div></div>
+    </section>
+
+    <!-- Rote Seite -->
+    <section class="seite rot" aria-label="Rote Seite">
+      <label for="name-rot">Rote Seite</label>
+      <input class="teamname" id="name-rot" type="text" value="Gegner" maxlength="30">
+      <p class="unterlabel">Bans</p>
+      <div class="bans" id="rot-bans"></div>
+      <p class="unterlabel">Picks</p>
+      <div class="picks" id="rot-picks"></div>
+    </section>
+
+    <!-- Notizen -->
+    <div class="notizen-bereich">
+      <label for="notizen" class="unterlabel">Notizen zum Draft</label>
+      <textarea class="notizen" id="notizen" maxlength="1000" placeholder="z. B. Gegner, Datum, Ergebnis, was gut oder schlecht lief …"></textarea>
+    </div>
+
+    <!-- Speichern -->
+    <div class="speichern-zeile">
+      <label for="titel" class="unterlabel" hidden>Titel des Drafts</label>
+      <input class="titel-feld" id="titel" type="text" maxlength="80" placeholder="Titel, z. B. „Spieltag 3 vs. Team XY – Game 1“">
+      <button type="button" class="btn btn-akzent" id="knopf-speichern">Speichern</button>
+      <button type="button" class="btn" id="knopf-neu-speichern" hidden>Als neuen Draft speichern</button>
+    </div>
+
+    <!-- Gespeicherte Drafts -->
+    <section class="gespeichert" aria-label="Gespeicherte Drafts">
+      <h2 class="titel-schrift">Gespeicherte Drafts</h2>
+      <div class="liste" id="liste"><p class="status-info">Noch keine Drafts gespeichert.</p></div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<footer>
+  <div class="container">
+    © Fallen Blades (FBL) · Fallen Blades isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+  </div>
+</footer>
+
+<!-- Supabase: Login und Datenbank -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<script>
+// =====================================================================
+//  EINSTELLUNGEN
+//  TABELLE_URL: Link zu eurer Google-Tabelle (leer lassen = Button versteckt)
+//  SUPABASE_*: Adresse und ÖFFENTLICHER Schlüssel (darf in der Seite stehen,
+//  der Schutz liegt in den Regeln der Datenbank)
+// =====================================================================
+const TABELLE_URL = "";
+const SUPABASE_URL = "https://ctcbpqxjdzbdkdlhoqms.supabase.co";
+const SUPABASE_KEY = "sb_publishable_rZtBpMSv0RsBw4G8NE-Bgw_d0orCrXW";
+
+// Draft-Reihenfolge wie im Turnier (Prime League / Pro-Play)
+const REIHENFOLGE = [
+  ["blau", "ban", 0], ["rot", "ban", 0], ["blau", "ban", 1], ["rot", "ban", 1], ["blau", "ban", 2], ["rot", "ban", 2],
+  ["blau", "pick", 0], ["rot", "pick", 0], ["rot", "pick", 1], ["blau", "pick", 1], ["blau", "pick", 2], ["rot", "pick", 2],
+  ["rot", "ban", 3], ["blau", "ban", 3], ["rot", "ban", 4], ["blau", "ban", 4],
+  ["rot", "pick", 3], ["blau", "pick", 3], ["blau", "pick", 4], ["rot", "pick", 4]
+];
+
+const KLASSEN = { Fighter: "Kämpfer", Tank: "Tank", Mage: "Magier", Assassin: "Assassine", Marksman: "Schütze", Support: "Supporter" };
+
+// =====================================================================
+//  ZUSTAND
+// =====================================================================
+let champions = [];          // Liste aus Data Dragon
+let championNachId = {};     // schneller Zugriff per ID
+let version = "";
+let filterKlasse = "";
+let draft = leererDraft();
+let gewaehlterSlot = null;   // ["blau","pick",2] wenn ein Slot gezielt angeklickt wurde
+let verlauf = [];            // für "Rückgängig"
+
+function leererDraft() {
+  return {
+    blau: { bans: [null, null, null, null, null], picks: [null, null, null, null, null] },
+    rot:  { bans: [null, null, null, null, null], picks: [null, null, null, null, null] }
+  };
+}
+
+function slotWert(seite, art, i) { return draft[seite][art === "ban" ? "bans" : "picks"][i]; }
+function setzeSlot(seite, art, i, wert) { draft[seite][art === "ban" ? "bans" : "picks"][i] = wert; }
+
+function naechsterSchritt() {
+  for (const schritt of REIHENFOLGE) {
+    if (!slotWert(schritt[0], schritt[1], schritt[2])) return schritt;
+  }
+  return null;
+}
+
+function aktiverSlot() { return gewaehlterSlot || naechsterSchritt(); }
+
+function benutzteChampions() {
+  const liste = [];
+  for (const seite of ["blau", "rot"]) liste.push(...draft[seite].bans, ...draft[seite].picks);
+  return new Set(liste.filter(Boolean));
+}
+
+// =====================================================================
+//  CHAMPIONS VON RIOT LADEN (Data Dragon)
+// =====================================================================
+async function ladeChampions() {
+  try {
+    const versionen = await (await fetch("https://ddragon.leagueoflegends.com/api/versions.json")).json();
+    version = versionen[0];
+    const daten = await (await fetch("https://ddragon.leagueoflegends.com/cdn/" + version + "/data/de_DE/champion.json")).json();
+    champions = Object.values(daten.data)
+      .map(function (c) { return { id: c.id, name: c.name, tags: c.tags }; })
+      .sort(function (a, b) { return a.name.localeCompare(b.name, "de"); });
+    champions.forEach(function (c) { championNachId[c.id] = c; });
+    baueFilter();
+    ladeAusLink();
+    zeigeAlles();
+  } catch (fehler) {
+    document.getElementById("raster").innerHTML = '<div class="meldung">Champions konnten nicht geladen werden. Bitte Seite neu laden.</div>';
+    document.getElementById("status-text").textContent = "Fehler beim Laden";
+  }
+}
+
+function iconUrl(id) {
+  return "https://ddragon.leagueoflegends.com/cdn/" + version + "/img/champion/" + id + ".png";
+}
+
+// =====================================================================
+//  ANZEIGE
+// =====================================================================
+function baueFilter() {
+  const box = document.getElementById("filter");
+  const alle = [["", "Alle"]].concat(Object.entries(KLASSEN));
+  alle.forEach(function (eintrag) {
+    const knopf = document.createElement("button");
+    knopf.type = "button";
+    knopf.className = "filter" + (eintrag[0] === filterKlasse ? " an" : "");
+    knopf.textContent = eintrag[1];
+    knopf.setAttribute("aria-pressed", eintrag[0] === filterKlasse);
+    knopf.addEventListener("click", function () {
+      filterKlasse = eintrag[0];
+      box.querySelectorAll(".filter").forEach(function (k) { k.classList.remove("an"); k.setAttribute("aria-pressed", "false"); });
+      knopf.classList.add("an");
+      knopf.setAttribute("aria-pressed", "true");
+      zeigeRaster();
+    });
+    box.appendChild(knopf);
+  });
+}
+
+function zeigeRaster() {
+  const raster = document.getElementById("raster");
+  const suche = document.getElementById("suche").value.trim().toLowerCase();
+  const benutzt = benutzteChampions();
+  const fertig = !aktiverSlot();
+  raster.innerHTML = "";
+  champions
+    .filter(function (c) { return !filterKlasse || c.tags.includes(filterKlasse); })
+    .filter(function (c) { return !suche || c.name.toLowerCase().includes(suche); })
+    .forEach(function (c) {
+      const knopf = document.createElement("button");
+      knopf.type = "button";
+      knopf.className = "champ";
+      knopf.disabled = benutzt.has(c.id) || fertig;
+      knopf.setAttribute("aria-label", c.name);
+      const bild = document.createElement("img");
+      bild.src = iconUrl(c.id);
+      bild.alt = "";
+      bild.loading = "lazy";
+      const name = document.createElement("span");
+      name.textContent = c.name;
+      knopf.append(bild, name);
+      knopf.addEventListener("click", function () { waehleChampion(c.id); });
+      raster.appendChild(knopf);
+    });
+  if (!raster.children.length) raster.innerHTML = '<div class="meldung">Kein Champion gefunden.</div>';
+}
+
+function baueSlot(seite, art, i) {
+  const id = slotWert(seite, art, i);
+  const champ = id ? championNachId[id] : null;
+  const aktiv = aktiverSlot();
+  const knopf = document.createElement("button");
+  knopf.type = "button";
+  knopf.className = "slot " + art + (champ ? " voll" : "") +
+    (aktiv && aktiv[0] === seite && aktiv[1] === art && aktiv[2] === i ? " aktiv" : "");
+  const bezeichnung = (seite === "blau" ? "Blau" : "Rot") + " " + (art === "ban" ? "Ban " : "Pick ") + (i + 1);
+  knopf.setAttribute("aria-label", bezeichnung + (champ ? ": " + champ.name : ": leer"));
+
+  if (art === "ban") {
+    if (champ) { const bild = document.createElement("img"); bild.src = iconUrl(champ.id); bild.alt = ""; knopf.appendChild(bild); }
+  } else {
+    const bildBox = document.createElement("span");
+    bildBox.className = "bild";
+    if (champ) { const bild = document.createElement("img"); bild.src = iconUrl(champ.id); bild.alt = ""; bildBox.appendChild(bild); }
+    else bildBox.textContent = "?";
+    const info = document.createElement("span");
+    info.className = "info";
+    const nr = document.createElement("span");
+    nr.className = "nr";
+    nr.textContent = "Pick " + (i + 1);
+    const name = document.createElement("span");
+    name.className = "champname";
+    name.textContent = champ ? champ.name : "–";
+    info.append(nr, name);
+    knopf.append(bildBox, info);
+  }
+
+  if (champ) {
+    const leeren = document.createElement("span");
+    leeren.className = "leeren";
+    leeren.textContent = "×";
+    leeren.setAttribute("aria-hidden", "true");
+    leeren.addEventListener("click", function (e) {
+      e.stopPropagation();
+      merkeVerlauf();
+      setzeSlot(seite, art, i, null);
+      gewaehlterSlot = null;
+      zeigeAlles();
+    });
+    knopf.appendChild(leeren);
+  }
+
+  knopf.addEventListener("click", function () {
+    const gleich = gewaehlterSlot && gewaehlterSlot[0] === seite && gewaehlterSlot[1] === art && gewaehlterSlot[2] === i;
+    gewaehlterSlot = gleich ? null : [seite, art, i];
+    zeigeAlles();
+  });
+  knopf.addEventListener("keydown", function (e) {
+    if ((e.key === "Delete" || e.key === "Backspace") && slotWert(seite, art, i)) {
+      merkeVerlauf();
+      setzeSlot(seite, art, i, null);
+      zeigeAlles();
+    }
+  });
+  return knopf;
+}
+
+function zeigeSeiten() {
+  for (const seite of ["blau", "rot"]) {
+    const bans = document.getElementById(seite + "-bans");
+    const picks = document.getElementById(seite + "-picks");
+    bans.innerHTML = ""; picks.innerHTML = "";
+    for (let i = 0; i < 5; i++) {
+      bans.appendChild(baueSlot(seite, "ban", i));
+      picks.appendChild(baueSlot(seite, "pick", i));
+    }
+  }
+}
+
+function zeigeStatus() {
+  const text = document.getElementById("status-text");
+  const aktiv = aktiverSlot();
+  text.textContent = "";
+  if (!aktiv) { text.textContent = "Draft abgeschlossen ✓"; return; }
+  const name = document.getElementById(aktiv[0] === "blau" ? "name-blau" : "name-rot").value || (aktiv[0] === "blau" ? "Blau" : "Rot");
+  const seiteSpan = document.createElement("span");
+  seiteSpan.className = aktiv[0] === "blau" ? "seite-blau" : "seite-rot";
+  seiteSpan.textContent = name;
+  text.append(seiteSpan, document.createTextNode(" ist dran: " + (aktiv[1] === "ban" ? "Ban " : "Pick ") + (aktiv[2] + 1) + (gewaehlterSlot ? " (gezielt gewählt)" : "")));
+}
+
+function zeigeAlles() {
+  zeigeSeiten();
+  zeigeRaster();
+  zeigeStatus();
+}
+
+// =====================================================================
+//  AKTIONEN
+// =====================================================================
+function merkeVerlauf() {
+  verlauf.push(JSON.stringify(draft));
+  if (verlauf.length > 50) verlauf.shift();
+}
+
+function waehleChampion(id) {
+  const ziel = aktiverSlot();
+  if (!ziel) return;
+  merkeVerlauf();
+  setzeSlot(ziel[0], ziel[1], ziel[2], id);
+  gewaehlterSlot = null;
+  document.getElementById("suche").value = "";
+  zeigeAlles();
+  document.getElementById("suche").focus();
+}
+
+document.getElementById("knopf-zurueck").addEventListener("click", function () {
+  if (!verlauf.length) return;
+  draft = JSON.parse(verlauf.pop());
+  gewaehlterSlot = null;
+  zeigeAlles();
+});
+
+document.getElementById("knopf-reset").addEventListener("click", function () {
+  merkeVerlauf();
+  draft = leererDraft();
+  gewaehlterSlot = null;
+  document.getElementById("notizen").value = "";
+  document.getElementById("titel").value = "";
+  offenerDraftId = null;
+  zeigeListe();
+  history.replaceState(null, "", location.pathname);
+  zeigeAlles();
+});
+
+document.getElementById("suche").addEventListener("input", zeigeRaster);
+document.getElementById("suche").addEventListener("keydown", function (e) {
+  // Enter wählt den ersten Treffer
+  if (e.key === "Enter") {
+    const erster = document.querySelector("#raster .champ:not(:disabled)");
+    if (erster) erster.click();
+  }
+});
+document.getElementById("name-blau").addEventListener("input", zeigeStatus);
+document.getElementById("name-rot").addEventListener("input", zeigeStatus);
+
+// =====================================================================
+//  DRAFT ALS LINK SPEICHERN / LADEN
+//  Der komplette Draft steckt im Teil nach dem "#" der Adresse.
+// =====================================================================
+function draftAlsLink() {
+  const daten = {
+    b: draft.blau.bans, bp: draft.blau.picks, r: draft.rot.bans, rp: draft.rot.picks,
+    nb: document.getElementById("name-blau").value, nr: document.getElementById("name-rot").value,
+    n: document.getElementById("notizen").value
+  };
+  return location.origin + location.pathname + "#d=" + encodeURIComponent(JSON.stringify(daten));
+}
+
+function ladeAusLink() {
+  const teil = location.hash.startsWith("#d=") ? location.hash.slice(3) : "";
+  if (!teil) return;
+  try {
+    const d = JSON.parse(decodeURIComponent(teil));
+    const pruefe = function (liste) {
+      return Array.from({ length: 5 }, function (_, i) {
+        const id = Array.isArray(liste) ? liste[i] : null;
+        return id && championNachId[id] ? id : null;
+      });
+    };
+    draft = { blau: { bans: pruefe(d.b), picks: pruefe(d.bp) }, rot: { bans: pruefe(d.r), picks: pruefe(d.rp) } };
+    if (typeof d.nb === "string") document.getElementById("name-blau").value = d.nb.slice(0, 30);
+    if (typeof d.nr === "string") document.getElementById("name-rot").value = d.nr.slice(0, 30);
+    if (typeof d.n === "string") document.getElementById("notizen").value = d.n.slice(0, 1000);
+  } catch (e) { /* kaputter Link: einfach leeren Draft anzeigen */ }
+}
+
+function zeigeHinweis(text) {
+  const toast = document.getElementById("toast");
+  toast.textContent = text;
+  toast.classList.add("sichtbar");
+  setTimeout(function () { toast.classList.remove("sichtbar"); }, 2500);
+}
+
+document.getElementById("knopf-link").addEventListener("click", function () {
+  const link = draftAlsLink();
+  history.replaceState(null, "", link);
+  navigator.clipboard.writeText(link)
+    .then(function () { zeigeHinweis("Link kopiert! In Discord einfügen, um den Draft zu teilen."); })
+    .catch(function () { zeigeHinweis("Kopieren nicht möglich – Link steht jetzt in der Adresszeile."); });
+});
+
+if (TABELLE_URL) {
+  const tabelle = document.getElementById("knopf-tabelle");
+  tabelle.href = TABELLE_URL;
+  tabelle.hidden = false;
+}
+
+// =====================================================================
+//  LOGIN MIT DISCORD (Supabase)
+// =====================================================================
+let db = null;
+let nutzer = null;
+let gestartet = false;
+let offenerDraftId = null;
+let gespeicherteDrafts = [];
+
+function zeigeAnsicht(name) {
+  ["laden", "login", "kein-zugriff", "tool"].forEach(function (n) {
+    document.getElementById("ansicht-" + n).hidden = (n !== name);
+  });
+}
+
+function discordId(user) {
+  const identitaet = (user.identities || []).find(function (i) { return i.provider === "discord"; });
+  const daten = identitaet && identitaet.identity_data ? identitaet.identity_data : {};
+  return daten.provider_id || daten.sub || (user.user_metadata && user.user_metadata.provider_id) || "unbekannt";
+}
+
+function anzeigeName(user) {
+  const m = user.user_metadata || {};
+  return (m.custom_claims && m.custom_claims.global_name) || m.full_name || m.name || "Spieler";
+}
+
+async function pruefeZugang(session) {
+  if (!session) { nutzer = null; document.getElementById("nutzer").hidden = true; zeigeAnsicht("login"); return; }
+  nutzer = session.user;
+  document.getElementById("nutzer").hidden = false;
+  document.getElementById("nutzer-name").textContent = anzeigeName(nutzer);
+  const bild = nutzer.user_metadata && nutzer.user_metadata.avatar_url;
+  const bildEl = document.getElementById("nutzer-bild");
+  if (bild) { bildEl.src = bild; bildEl.hidden = false; }
+
+  const antwort = await db.rpc("ist_freigeschaltet");
+  if (antwort.error || antwort.data !== true) {
+    document.getElementById("eigene-id").textContent = discordId(nutzer);
+    zeigeAnsicht("kein-zugriff");
+    return;
+  }
+  zeigeAnsicht("tool");
+  if (!gestartet) {
+    gestartet = true;
+    await ladeChampions();
+    await ladeGespeicherte();
+  }
+}
+
+document.getElementById("knopf-login").addEventListener("click", function () {
+  db.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin + location.pathname } });
+});
+
+document.getElementById("knopf-abmelden").addEventListener("click", async function () {
+  await db.auth.signOut();
+  location.reload();
+});
+
+document.getElementById("knopf-id-kopieren").addEventListener("click", function () {
+  navigator.clipboard.writeText(document.getElementById("eigene-id").textContent)
+    .then(function () { zeigeHinweis("ID kopiert!"); });
+});
+
+// =====================================================================
+//  DRAFTS SPEICHERN, LADEN, LÖSCHEN
+// =====================================================================
+function draftDaten() {
+  return {
+    b: draft.blau.bans, bp: draft.blau.picks, r: draft.rot.bans, rp: draft.rot.picks,
+    nb: document.getElementById("name-blau").value, nr: document.getElementById("name-rot").value,
+    n: document.getElementById("notizen").value
+  };
+}
+
+function datum(text) {
+  return new Date(text).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+async function ladeGespeicherte() {
+  const antwort = await db.from("drafts").select("*").order("geaendert_am", { ascending: false });
+  if (antwort.error) { zeigeHinweis("Drafts konnten nicht geladen werden."); return; }
+  gespeicherteDrafts = antwort.data;
+  zeigeListe();
+}
+
+function zeigeListe() {
+  const liste = document.getElementById("liste");
+  liste.innerHTML = "";
+  document.getElementById("knopf-speichern").textContent = offenerDraftId ? "Änderungen speichern" : "Speichern";
+  document.getElementById("knopf-neu-speichern").hidden = !offenerDraftId;
+  if (!gespeicherteDrafts.length) {
+    const p = document.createElement("p");
+    p.className = "status-info";
+    p.textContent = "Noch keine Drafts gespeichert.";
+    liste.appendChild(p);
+    return;
+  }
+  gespeicherteDrafts.forEach(function (eintrag) {
+    const box = document.createElement("article");
+    box.className = "eintrag" + (eintrag.id === offenerDraftId ? " offen" : "");
+    const titel = document.createElement("div");
+    titel.className = "titel";
+    titel.textContent = eintrag.titel;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const d = eintrag.daten || {};
+    meta.textContent = (d.nb || "Blau") + " vs. " + (d.nr || "Rot") + " · " + datum(eintrag.geaendert_am) + (eintrag.ersteller_name ? " · " + eintrag.ersteller_name : "");
+    const icons = document.createElement("div");
+    icons.className = "icons";
+    [].concat(d.bp || [], d.rp || []).filter(function (id) { return id && championNachId[id]; }).forEach(function (id) {
+      const bild = document.createElement("img");
+      bild.src = iconUrl(id);
+      bild.alt = championNachId[id].name;
+      bild.title = championNachId[id].name;
+      icons.appendChild(bild);
+    });
+    const knoepfe = document.createElement("div");
+    knoepfe.className = "knoepfe";
+    const laden = document.createElement("button");
+    laden.type = "button"; laden.className = "btn"; laden.textContent = "Öffnen";
+    laden.addEventListener("click", function () { oeffneDraft(eintrag); });
+    const loeschen = document.createElement("button");
+    loeschen.type = "button"; loeschen.className = "btn btn-loeschen"; loeschen.textContent = "Löschen";
+    loeschen.addEventListener("click", function () { loescheDraft(eintrag, loeschen); });
+    knoepfe.append(laden, loeschen);
+    box.append(titel, meta, icons, knoepfe);
+    liste.appendChild(box);
+  });
+}
+
+function oeffneDraft(eintrag) {
+  const d = eintrag.daten || {};
+  const pruefe = function (liste) {
+    return Array.from({ length: 5 }, function (_, i) {
+      const id = Array.isArray(liste) ? liste[i] : null;
+      return id && championNachId[id] ? id : null;
+    });
+  };
+  merkeVerlauf();
+  draft = { blau: { bans: pruefe(d.b), picks: pruefe(d.bp) }, rot: { bans: pruefe(d.r), picks: pruefe(d.rp) } };
+  document.getElementById("name-blau").value = d.nb || "";
+  document.getElementById("name-rot").value = d.nr || "";
+  document.getElementById("notizen").value = d.n || "";
+  document.getElementById("titel").value = eintrag.titel;
+  offenerDraftId = eintrag.id;
+  gewaehlterSlot = null;
+  zeigeAlles();
+  zeigeListe();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function speichere(alsNeu) {
+  const titel = document.getElementById("titel").value.trim();
+  if (!titel) { zeigeHinweis("Bitte zuerst einen Titel eingeben."); document.getElementById("titel").focus(); return; }
+  let antwort;
+  if (offenerDraftId && !alsNeu) {
+    antwort = await db.from("drafts")
+      .update({ titel: titel, daten: draftDaten(), geaendert_am: new Date().toISOString() })
+      .eq("id", offenerDraftId).select().single();
+  } else {
+    antwort = await db.from("drafts")
+      .insert({ titel: titel, daten: draftDaten(), ersteller_name: anzeigeName(nutzer) })
+      .select().single();
+  }
+  if (antwort.error) { zeigeHinweis("Speichern fehlgeschlagen."); return; }
+  offenerDraftId = antwort.data.id;
+  zeigeHinweis("Draft gespeichert ✓");
+  await ladeGespeicherte();
+}
+
+async function loescheDraft(eintrag, knopf) {
+  // Zweistufig statt Browser-Dialog: erster Klick fragt nach, zweiter löscht
+  if (knopf.dataset.sicher !== "ja") {
+    knopf.dataset.sicher = "ja";
+    knopf.textContent = "Wirklich löschen?";
+    setTimeout(function () { knopf.dataset.sicher = ""; knopf.textContent = "Löschen"; }, 3000);
+    return;
+  }
+  const antwort = await db.from("drafts").delete().eq("id", eintrag.id);
+  if (antwort.error) { zeigeHinweis("Löschen fehlgeschlagen."); return; }
+  if (offenerDraftId === eintrag.id) offenerDraftId = null;
+  zeigeHinweis("Draft gelöscht.");
+  await ladeGespeicherte();
+}
+
+document.getElementById("knopf-speichern").addEventListener("click", function () { speichere(false); });
+document.getElementById("knopf-neu-speichern").addEventListener("click", function () { speichere(true); });
+
+// =====================================================================
+//  START
+// =====================================================================
+(function start() {
+  if (!window.supabase) {
+    document.querySelector("#ansicht-laden p").textContent = "Login konnte nicht geladen werden. Bitte Seite neu laden.";
+    return;
+  }
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  db.auth.getSession().then(function (r) { pruefeZugang(r.data.session); });
+  db.auth.onAuthStateChange(function (ereignis, session) {
+    if (ereignis === "SIGNED_IN" || ereignis === "SIGNED_OUT") setTimeout(function () { pruefeZugang(session); }, 0);
+  });
+})();
+</script>
+</body>
+</html>
