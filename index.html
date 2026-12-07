@@ -85,6 +85,26 @@
   .hero .text { margin: 0; max-width: 560px; font-size: 18px; line-height: 1.6; color: var(--text-leise); }
   .hero .knoepfe { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 
+  /* Pixel-Katze (Idle-Animation aus einem Sprite-Sheet mit 8 Bildern à 170×170 px) */
+  .hero { position: relative; }
+  .katze-box { position: absolute; right: 24px; bottom: 64px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+  .katze {
+    --groesse: 272px;                         /* angezeigte Größe eines Bildes */
+    width: var(--groesse); height: var(--groesse);
+    background: url("img/katze-idle.png") 0 0 / calc(var(--groesse) * 8) var(--groesse) no-repeat;
+    image-rendering: pixelated;
+    animation: katze-idle 1.1s steps(8) infinite;
+  }
+  @keyframes katze-idle { to { background-position: calc(var(--groesse) * -8) 0; } }
+  .katze-schatten { width: 150px; height: 14px; margin-top: -26px; border-radius: 50%; background: radial-gradient(rgba(215, 38, 61, 0.35), transparent 70%); }
+  @media (max-width: 900px) {
+    .katze-box { position: static; align-self: flex-end; margin-top: -8px; }
+    .katze { --groesse: 170px; }
+    .katze-schatten { width: 100px; margin-top: -16px; }
+  }
+  /* Wer Animationen ausgeschaltet hat, sieht die Katze stillstehen */
+  @media (prefers-reduced-motion: reduce) { .katze { animation: none; } }
+
   /* Roster */
   .bereich { padding-top: 80px; padding-bottom: 80px; display: flex; flex-direction: column; gap: 32px; }
   .bereich-kopf { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
@@ -180,6 +200,10 @@
   <div class="knoepfe">
     <a href="#roster" class="btn btn-akzent">Zum Roster</a>
     <a href="#suchen" class="btn btn-rand">Wir suchen Spieler</a>
+  </div>
+  <div class="katze-box" aria-hidden="true">
+    <div class="katze"></div>
+    <div class="katze-schatten"></div>
   </div>
 </div>
 
