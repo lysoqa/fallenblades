@@ -166,6 +166,7 @@
   .hinweisbox p { margin: 0; color: var(--text-leise); line-height: 1.6; }
   .btn-discord { background: #5865F2; border-color: #5865F2; color: #fff; }
   .btn-discord:hover { filter: brightness(1.1); }
+  .btn:disabled { opacity: 0.5; cursor: wait; }
   .id-box { font-family: Consolas, monospace; font-size: 16px; padding: 10px 14px; background: var(--hintergrund); border: 1px solid var(--rahmen); border-radius: 6px; user-select: all; }
 
   .nutzer { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-leise); }
@@ -314,6 +315,7 @@
       <input class="titel-feld" id="titel" type="text" maxlength="80" placeholder="Titel, z. B. „Spieltag 3 vs. Team XY – Game 1“">
       <button type="button" class="btn btn-akzent" id="knopf-speichern">Speichern</button>
       <button type="button" class="btn" id="knopf-neu-speichern" hidden>Als neuen Draft speichern</button>
+      <button type="button" class="btn btn-discord" id="knopf-discord">In Discord posten</button>
     </div>
 
     <!-- Gespeicherte Drafts -->
@@ -729,11 +731,14 @@ async function pruefeZugang(session) {
     gestartet = true;
     await ladeChampions();
     await ladeGespeicherte();
+    const gesuchteId = new URLSearchParams(location.search).get("id");
+    const treffer = gesuchteId && gespeicherteDrafts.find(function (d) { return d.id === gesuchteId; });
+    if (treffer) oeffneDraft(treffer);
   }
 }
 
 document.getElementById("knopf-login").addEventListener("click", function () {
-  db.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin + location.pathname } });
+  db.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin + location.pathname + location.search } });
 });
 
 document.getElementById("knopf-abmelden").addEventListener("click", async function () {
@@ -753,8 +758,16 @@ function draftDaten() {
   return {
     b: draft.blau.bans, bp: draft.blau.picks, r: draft.rot.bans, rp: draft.rot.picks,
     nb: document.getElementById("name-blau").value, nr: document.getElementById("name-rot").value,
-    n: document.getElementById("notizen").value
+    n: document.getElementById("notizen").value,
+    nm: championNamen()
   };
+}
+
+// Anzeigenamen der benutzten Champions (z. B. "Kaisa" → "Kai'Sa") für die Discord-Nachricht
+function championNamen() {
+  const namen = {};
+  benutzteChampions().forEach(function (id) { if (championNachId[id]) namen[id] = championNachId[id].name; });
+  return namen;
 }
 
 function datum(text) {
@@ -836,7 +849,7 @@ function oeffneDraft(eintrag) {
 
 async function speichere(alsNeu) {
   const titel = document.getElementById("titel").value.trim();
-  if (!titel) { zeigeHinweis("Bitte zuerst einen Titel eingeben."); document.getElementById("titel").focus(); return; }
+  if (!titel) { zeigeHinweis("Bitte zuerst einen Titel eingeben."); document.getElementById("titel").focus(); return false; }
   let antwort;
   if (offenerDraftId && !alsNeu) {
     antwort = await db.from("drafts")
@@ -847,10 +860,26 @@ async function speichere(alsNeu) {
       .insert({ titel: titel, daten: draftDaten(), ersteller_name: anzeigeName(nutzer) })
       .select().single();
   }
-  if (antwort.error) { zeigeHinweis("Speichern fehlgeschlagen."); return; }
+  if (antwort.error) { zeigeHinweis("Speichern fehlgeschlagen."); return false; }
   offenerDraftId = antwort.data.id;
   zeigeHinweis("Draft gespeichert ✓");
   await ladeGespeicherte();
+  return true;
+}
+
+// Speichert den Draft und lässt Supabase ihn in den Discord-Channel posten
+async function posteInDiscord() {
+  const knopf = document.getElementById("knopf-discord");
+  knopf.disabled = true;
+  try {
+    const gespeichert = await speichere(false);
+    if (!gespeichert) return;
+    const antwort = await db.rpc("poste_draft", { draft_id: offenerDraftId });
+    if (antwort.error) { zeigeHinweis("Posten fehlgeschlagen: " + antwort.error.message); return; }
+    zeigeHinweis("In Discord gepostet ✓");
+  } finally {
+    setTimeout(function () { knopf.disabled = false; }, 3000);
+  }
 }
 
 async function loescheDraft(eintrag, knopf) {
@@ -870,6 +899,7 @@ async function loescheDraft(eintrag, knopf) {
 
 document.getElementById("knopf-speichern").addEventListener("click", function () { speichere(false); });
 document.getElementById("knopf-neu-speichern").addEventListener("click", function () { speichere(true); });
+document.getElementById("knopf-discord").addEventListener("click", posteInDiscord);
 
 // =====================================================================
 //  START
