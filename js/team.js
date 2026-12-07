@@ -19,12 +19,7 @@ const TEAM = (function () {
     ["spiele", "spiele.html", "Spiele & VODs"]
   ];
 
-  const LOGO =
-    '<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">' +
-    '<circle cx="18" cy="4.5" r="2.5" fill="#E8E6E3"></circle>' +
-    '<rect x="16.5" y="7" width="3" height="5" fill="#E8E6E3"></rect>' +
-    '<rect x="9" y="12" width="18" height="2.5" rx="1" fill="#E8E6E3"></rect>' +
-    '<path d="M15 15.5 L21 15.5 L18 34 Z" fill="#D7263D"></path></svg>';
+  const LOGO = '<img src="logo-klein.png" alt="" width="29" height="48" class="logo-bild">';
 
   let db = null;
   let nutzer = null;
