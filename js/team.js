@@ -15,7 +15,8 @@ const TEAM = (function () {
     ["draft", "draft.html", "Draft"],
     ["verfuegbarkeit", "verfuegbarkeit.html", "Verfügbarkeit"],
     ["scouting", "scouting.html", "Scouting"],
-    ["pools", "pools.html", "Champion-Pools"]
+    ["pools", "pools.html", "Champion-Pools"],
+    ["spiele", "spiele.html", "Spiele & VODs"]
   ];
 
   const LOGO =
@@ -29,6 +30,8 @@ const TEAM = (function () {
   let nutzer = null;
   let gestartet = false;
   let beiFreigabe = null;
+  let aktiveSeiteName = "";
+  let istAdmin = false;
 
   // ----- Grundgerüst der Seite aufbauen -----
   function baueGeruest(aktiv) {
@@ -119,6 +122,15 @@ const TEAM = (function () {
       return;
     }
     zeigeAnsicht("inhalt");
+    // Admin-Link nur für Admins einblenden
+    const adminAntwort = await db.rpc("ist_admin");
+    istAdmin = adminAntwort.data === true;
+    if (istAdmin && !document.getElementById("nav-admin")) {
+      const a = document.createElement("a");
+      a.href = "admin.html"; a.id = "nav-admin"; a.textContent = "Admin";
+      if (aktiveSeiteName === "admin") { a.className = "aktiv"; a.setAttribute("aria-current", "page"); }
+      document.querySelector("#teamnav .container").appendChild(a);
+    }
     if (!gestartet) {
       gestartet = true;
       try { await beiFreigabe(db, nutzer); }
@@ -129,6 +141,7 @@ const TEAM = (function () {
   // ----- Start -----
   function start(aktiveSeite, callback) {
     beiFreigabe = callback;
+    aktiveSeiteName = aktiveSeite;
     baueGeruest(aktiveSeite);
     if (!window.supabase) {
       document.querySelector("#ansicht-laden p").textContent = "Login konnte nicht geladen werden. Bitte Seite neu laden.";
@@ -184,6 +197,6 @@ const TEAM = (function () {
   return {
     start: start, hinweis: hinweis, sichererLink: sichererLink, sicherheitsklick: sicherheitsklick,
     element: element, anzeigeName: anzeigeName,
-    get db() { return db; }, get nutzer() { return nutzer; }
+    get db() { return db; }, get nutzer() { return nutzer; }, get istAdmin() { return istAdmin; }
   };
 })();

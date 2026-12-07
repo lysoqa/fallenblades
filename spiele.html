@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#D7263D">
+<title>Spiele & VODs – Fallen Blades (FBL)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="css/team.css">
+<style>
+  .kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .kachel { background: var(--karte); border: 1px solid var(--linie); border-radius: 12px; padding: 16px 18px; }
+  .kachel .wert { font-size: 30px; font-weight: 700; margin-top: 4px; }
+  .kachel .unter { font-size: 13px; color: var(--text-leise); }
+  .sieg-text { color: var(--gruen); }
+  .niederlage-text { color: var(--rot); }
+
+  .formular { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .formular .breit { grid-column: 1 / -1; }
+  .drei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 760px) { .drei { grid-template-columns: 1fr; } }
+  .knopfreihe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  h2.abschnitt { margin: 32px 0 12px; font-size: 28px; font-weight: 600; }
+  .filterzeile { margin-bottom: 14px; }
+
+  .spiel { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+  .spiel-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+  .spiel-titel { font-size: 18px; font-weight: 700; }
+  .spiel-meta { font-size: 13px; color: var(--text-leise); }
+  .abzeichen { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--rahmen); color: var(--text-leise); text-transform: uppercase; letter-spacing: 1px; }
+  .abzeichen.sieg { border-color: rgba(52, 211, 153, 0.6); color: var(--gruen); background: rgba(52, 211, 153, 0.1); }
+  .abzeichen.niederlage { border-color: rgba(248, 113, 113, 0.6); color: var(--rot); background: rgba(248, 113, 113, 0.08); }
+  .notizen-raster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 760px) { .notizen-raster { grid-template-columns: 1fr; } }
+  .notiz { background: var(--hintergrund); border: 1px solid var(--linie); border-radius: 8px; padding: 10px 12px; }
+  .notiz strong { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .notiz.gut strong { color: var(--gruen); }
+  .notiz.schlecht strong { color: var(--rot); }
+  .notiz.ziele strong { color: var(--gelb); }
+  .notiz p { margin: 0; white-space: pre-line; line-height: 1.5; font-size: 14px; color: var(--text); }
+
+  .tabelle-box { overflow-x: auto; border: 1px solid var(--linie); border-radius: 12px; background: var(--karte); }
+  table { width: 100%; border-collapse: collapse; min-width: 460px; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--linie); }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--label); }
+  tr:last-child td { border-bottom: 0; }
+  .zwei-tabellen { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .leer { color: var(--text-leise); padding: 16px 14px; }
+</style>
+</head>
+<body>
+<div id="team-oben"></div>
+
+<main class="container" id="ansicht-inhalt" hidden>
+  <div class="titelzeile">
+    <div>
+      <p class="liga">Team-Bereich</p>
+      <h1 class="titel-schrift">Spiele &amp; VODs</h1>
+    </div>
+    <div class="werkzeuge">
+      <button type="button" class="btn btn-akzent" id="knopf-neu">+ Spiel eintragen</button>
+    </div>
+  </div>
+
+  <div class="kacheln" id="kacheln"></div>
+
+  <!-- Formular (neu / bearbeiten) -->
+  <section class="karte" id="formular" hidden aria-label="Spiel eintragen">
+    <h2 class="titel-schrift" id="formular-titel" style="margin:0 0 16px;font-size:24px">Spiel eintragen</h2>
+    <div class="formular">
+      <div><label class="label" for="f-datum">Datum</label><input class="feld" id="f-datum" type="date"></div>
+      <div><label class="label" for="f-art">Art</label>
+        <select class="feld" id="f-art">
+          <option value="scrim">Scrim</option><option value="prime_league">Prime League</option>
+          <option value="training">Training</option><option value="sonstiges">Sonstiges</option>
+        </select></div>
+      <div><label class="label" for="f-gegner">Gegner</label><input class="feld" id="f-gegner" maxlength="60" list="gegner-liste" placeholder="Teamname"></div>
+      <div><label class="label" for="f-ergebnis">Ergebnis</label>
+        <select class="feld" id="f-ergebnis"><option value="">offen / kein Ergebnis</option><option value="sieg">Sieg</option><option value="niederlage">Niederlage</option></select></div>
+      <div><label class="label" for="f-seite">Unsere Seite</label>
+        <select class="feld" id="f-seite"><option value="">–</option><option value="blau">Blau</option><option value="rot">Rot</option></select></div>
+      <div><label class="label" for="f-draft">Gespielter Draft</label><select class="feld" id="f-draft"></select></div>
+      <div class="breit"><label class="label" for="f-vod">VOD / Replay (Link)</label><input class="feld" id="f-vod" placeholder="https://youtube.com/… oder https://twitch.tv/…"></div>
+      <div class="breit drei">
+        <div><label class="label" for="f-gut">Was lief gut</label><textarea class="feld" id="f-gut" maxlength="3000"></textarea></div>
+        <div><label class="label" for="f-schlecht">Was lief schlecht</label><textarea class="feld" id="f-schlecht" maxlength="3000"></textarea></div>
+        <div><label class="label" for="f-ziele">Ziele fürs nächste Mal</label><textarea class="feld" id="f-ziele" maxlength="3000"></textarea></div>
+      </div>
+      <div class="breit knopfreihe">
+        <button type="button" class="btn btn-akzent" id="knopf-speichern">Speichern</button>
+        <button type="button" class="btn" id="knopf-abbrechen">Abbrechen</button>
+      </div>
+    </div>
+  </section>
+  <datalist id="gegner-liste"></datalist>
+
+  <!-- Liste -->
+  <h2 class="abschnitt titel-schrift">Alle Spiele</h2>
+  <div class="filterzeile" id="filter"></div>
+  <div id="liste"></div>
+
+  <!-- Statistik -->
+  <h2 class="abschnitt titel-schrift">Statistik</h2>
+  <div class="zwei-tabellen">
+    <div class="tabelle-box"><table><thead><tr><th>Draft</th><th>Spiele</th><th>Bilanz</th></tr></thead><tbody id="stat-draft"></tbody></table></div>
+    <div class="tabelle-box"><table><thead><tr><th>Gegner</th><th>Spiele</th><th>Bilanz</th></tr></thead><tbody id="stat-gegner"></tbody></table></div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<script src="js/team.js"></script>
+<script>
+const ARTEN = { scrim: "Scrim", prime_league: "Prime League", training: "Training", sonstiges: "Sonstiges" };
+let spiele = [];
+let drafts = [];
+let bearbeiteId = null;
+let filterArt = "";
+
+function heuteIso() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function datumText(iso) { const t = iso.split("-"); return t[2] + "." + t[1] + "." + t[0]; }
+function bilanz(liste) {
+  const s = liste.filter(function (x) { return x.ergebnis === "sieg"; }).length;
+  const n = liste.filter(function (x) { return x.ergebnis === "niederlage"; }).length;
+  return { s: s, n: n, quote: s + n ? Math.round(s / (s + n) * 100) : null };
+}
+function draftTitel(id) { const d = drafts.find(function (x) { return x.id === id; }); return d ? d.titel : null; }
+
+// ----- Laden -----
+async function ladeAlles() {
+  const [a, b, c] = await Promise.all([
+    TEAM.db.from("spiele").select("*").order("datum", { ascending: false }),
+    TEAM.db.from("drafts").select("id,titel").order("geaendert_am", { ascending: false }),
+    TEAM.db.from("scouting_teams").select("name").order("name")
+  ]);
+  if (a.error) { TEAM.hinweis("Spiele konnten nicht geladen werden."); return; }
+  spiele = a.data;
+  drafts = b.error ? [] : b.data;
+  const gegner = document.getElementById("gegner-liste");
+  gegner.innerHTML = "";
+  (c.error ? [] : c.data).forEach(function (t) { const o = document.createElement("option"); o.value = t.name; gegner.appendChild(o); });
+  zeigeAlles();
+}
+
+// ----- Anzeige -----
+function zeigeAlles() { zeigeKacheln(); zeigeFilter(); zeigeListe(); zeigeStatistik(); }
+
+function kachel(titel, wert, unter, klasse) {
+  const k = TEAM.element("div", "kachel");
+  k.append(TEAM.element("span", "label", titel), TEAM.element("div", "wert " + (klasse || ""), wert));
+  if (unter) k.appendChild(TEAM.element("div", "unter", unter));
+  return k;
+}
+
+function zeigeKacheln() {
+  const box = document.getElementById("kacheln");
+  box.innerHTML = "";
+  const gesamt = bilanz(spiele);
+  box.appendChild(kachel("Gesamt", gesamt.s + " : " + gesamt.n, gesamt.quote === null ? "noch keine Ergebnisse" : gesamt.quote + " % Siege", gesamt.quote >= 50 ? "sieg-text" : gesamt.quote === null ? "" : "niederlage-text"));
+  ["prime_league", "scrim"].forEach(function (art) {
+    const b = bilanz(spiele.filter(function (x) { return x.art === art; }));
+    box.appendChild(kachel(ARTEN[art], b.s + " : " + b.n, b.quote === null ? "–" : b.quote + " % Siege"));
+  });
+  const letzte = spiele.filter(function (x) { return x.ergebnis; }).slice(0, 5).map(function (x) { return x.ergebnis === "sieg" ? "S" : "N"; }).join(" ");
+  box.appendChild(kachel("Letzte 5", letzte || "–", "neueste zuerst"));
+}
+
+function zeigeFilter() {
+  const box = document.getElementById("filter");
+  box.innerHTML = "";
+  [["", "Alle"]].concat(Object.entries(ARTEN)).forEach(function (e) {
+    const k = TEAM.element("button", "filter" + (filterArt === e[0] ? " an" : ""), e[1]);
+    k.type = "button";
+    k.setAttribute("aria-pressed", filterArt === e[0]);
+    k.addEventListener("click", function () { filterArt = e[0]; zeigeFilter(); zeigeListe(); });
+    box.appendChild(k);
+  });
+}
+
+function zeigeListe() {
+  const box = document.getElementById("liste");
+  box.innerHTML = "";
+  const liste = spiele.filter(function (x) { return !filterArt || x.art === filterArt; });
+  if (!liste.length) { box.appendChild(TEAM.element("p", "leise", "Noch keine Spiele eingetragen. Klick oben auf „+ Spiel eintragen“.")); return; }
+  liste.forEach(function (sp) {
+    const karte = TEAM.element("article", "karte spiel");
+    const kopf = TEAM.element("div", "spiel-kopf");
+    const links = document.createElement("div");
+    links.appendChild(TEAM.element("div", "spiel-titel", (sp.gegner ? "vs. " + sp.gegner : ARTEN[sp.art])));
+    const meta = [datumText(sp.datum), ARTEN[sp.art]];
+    if (sp.seite) meta.push(sp.seite === "blau" ? "Blaue Seite" : "Rote Seite");
+    if (sp.name) meta.push("eingetragen von " + sp.name);
+    links.appendChild(TEAM.element("div", "spiel-meta", meta.join(" · ")));
+    const rechts = TEAM.element("div", "knopfreihe");
+    if (sp.ergebnis) rechts.appendChild(TEAM.element("span", "abzeichen " + sp.ergebnis, sp.ergebnis === "sieg" ? "Sieg" : "Niederlage"));
+    kopf.append(links, rechts);
+    karte.appendChild(kopf);
+
+    const verweise = TEAM.element("div", "knopfreihe");
+    const titel = sp.draft_id ? draftTitel(sp.draft_id) : null;
+    if (titel) { const a = TEAM.element("a", "btn btn-klein", "Draft: " + titel); a.href = "draft.html?id=" + encodeURIComponent(sp.draft_id); verweise.appendChild(a); }
+    const vod = TEAM.sichererLink(sp.vod);
+    if (vod) { const a = TEAM.element("a", "btn btn-klein", "VOD ansehen ↗"); a.href = vod; a.target = "_blank"; a.rel = "noopener noreferrer"; verweise.appendChild(a); }
+    if (verweise.children.length) karte.appendChild(verweise);
+
+    if (sp.gut || sp.schlecht || sp.ziele) {
+      const raster = TEAM.element("div", "notizen-raster");
+      [["gut", "Was lief gut"], ["schlecht", "Was lief schlecht"], ["ziele", "Ziele fürs nächste Mal"]].forEach(function (n) {
+        if (!sp[n[0]]) return;
+        const box2 = TEAM.element("div", "notiz " + n[0]);
+        box2.append(TEAM.element("strong", "", n[1]), TEAM.element("p", "", sp[n[0]]));
+        raster.appendChild(box2);
+      });
+      karte.appendChild(raster);
+    }
+
+    const knoepfe = TEAM.element("div", "knopfreihe");
+    const bearbeiten = TEAM.element("button", "btn btn-klein", "Bearbeiten"); bearbeiten.type = "button";
+    bearbeiten.addEventListener("click", function () { oeffneFormular(sp); });
+    const loeschen = TEAM.element("button", "btn btn-loeschen btn-klein", "Löschen"); loeschen.type = "button";
+    TEAM.sicherheitsklick(loeschen, async function () {
+      const a = await TEAM.db.from("spiele").delete().eq("id", sp.id);
+      if (a.error) { TEAM.hinweis("Löschen fehlgeschlagen."); return; }
+      spiele = spiele.filter(function (x) { return x.id !== sp.id; });
+      zeigeAlles();
+    });
+    knoepfe.append(bearbeiten, loeschen);
+    karte.appendChild(knoepfe);
+    box.appendChild(karte);
+  });
+}
+
+function statistikZeilen(id, gruppen, leerText) {
+  const body = document.getElementById(id);
+  body.innerHTML = "";
+  if (!gruppen.length) { body.innerHTML = '<tr><td colspan="3" class="leer"></td></tr>'; body.querySelector("td").textContent = leerText; return; }
+  gruppen.forEach(function (g) {
+    const tr = document.createElement("tr");
+    const erstes = document.createElement("td");
+    if (g.link) { const a = TEAM.element("a", "", g.name); a.href = g.link; erstes.appendChild(a); } else erstes.textContent = g.name;
+    const b = bilanz(g.liste);
+    const bil = TEAM.element("td", b.s > b.n ? "sieg-text" : b.n > b.s ? "niederlage-text" : "", b.s + " : " + b.n + (b.quote === null ? "" : " (" + b.quote + " %)"));
+    tr.append(erstes, TEAM.element("td", "", String(g.liste.length)), bil);
+    body.appendChild(tr);
+  });
+}
+
+function zeigeStatistik() {
+  const nachDraft = {};
+  spiele.forEach(function (sp) { if (sp.draft_id && draftTitel(sp.draft_id)) (nachDraft[sp.draft_id] = nachDraft[sp.draft_id] || []).push(sp); });
+  statistikZeilen("stat-draft", Object.keys(nachDraft).map(function (id) {
+    return { name: draftTitel(id), link: "draft.html?id=" + encodeURIComponent(id), liste: nachDraft[id] };
+  }).sort(function (a, b) { return b.liste.length - a.liste.length; }), "Noch keine Spiele mit verknüpftem Draft.");
+
+  const nachGegner = {};
+  spiele.forEach(function (sp) { if (sp.gegner) { const k = sp.gegner.trim(); (nachGegner[k] = nachGegner[k] || []).push(sp); } });
+  statistikZeilen("stat-gegner", Object.keys(nachGegner).map(function (n) { return { name: n, liste: nachGegner[n] }; })
+    .sort(function (a, b) { return b.liste.length - a.liste.length; }), "Noch keine Spiele mit Gegner.");
+}
+
+// ----- Formular -----
+function fuelleDraftAuswahl(gewaehlt) {
+  const auswahl = document.getElementById("f-draft");
+  auswahl.innerHTML = "";
+  const leer = document.createElement("option"); leer.value = ""; leer.textContent = "– kein Draft –"; auswahl.appendChild(leer);
+  drafts.forEach(function (d) { const o = document.createElement("option"); o.value = d.id; o.textContent = d.titel; o.selected = d.id === gewaehlt; auswahl.appendChild(o); });
+}
+
+function oeffneFormular(sp) {
+  bearbeiteId = sp ? sp.id : null;
+  document.getElementById("formular-titel").textContent = sp ? "Spiel bearbeiten" : "Spiel eintragen";
+  document.getElementById("f-datum").value = sp ? sp.datum : heuteIso();
+  document.getElementById("f-art").value = sp ? sp.art : "scrim";
+  document.getElementById("f-gegner").value = sp ? (sp.gegner || "") : "";
+  document.getElementById("f-ergebnis").value = sp ? (sp.ergebnis || "") : "";
+  document.getElementById("f-seite").value = sp ? (sp.seite || "") : "";
+  fuelleDraftAuswahl(sp ? sp.draft_id : null);
+  document.getElementById("f-vod").value = sp ? (sp.vod || "") : "";
+  document.getElementById("f-gut").value = sp ? (sp.gut || "") : "";
+  document.getElementById("f-schlecht").value = sp ? (sp.schlecht || "") : "";
+  document.getElementById("f-ziele").value = sp ? (sp.ziele || "") : "";
+  const form = document.getElementById("formular");
+  form.hidden = false;
+  form.scrollIntoView({ block: "start" });
+  document.getElementById("f-gegner").focus();
+}
+
+document.getElementById("knopf-neu").addEventListener("click", function () { oeffneFormular(null); });
+document.getElementById("knopf-abbrechen").addEventListener("click", function () { document.getElementById("formular").hidden = true; bearbeiteId = null; });
+
+document.getElementById("knopf-speichern").addEventListener("click", async function () {
+  const vod = document.getElementById("f-vod").value.trim();
+  if (vod && !TEAM.sichererLink(vod)) { TEAM.hinweis("Der VOD-Link muss mit https:// beginnen."); return; }
+  if (!document.getElementById("f-datum").value) { TEAM.hinweis("Bitte ein Datum wählen."); return; }
+  const daten = {
+    datum: document.getElementById("f-datum").value,
+    art: document.getElementById("f-art").value,
+    gegner: document.getElementById("f-gegner").value.trim() || null,
+    ergebnis: document.getElementById("f-ergebnis").value || null,
+    seite: document.getElementById("f-seite").value || null,
+    draft_id: document.getElementById("f-draft").value || null,
+    vod: vod,
+    gut: document.getElementById("f-gut").value.trim(),
+    schlecht: document.getElementById("f-schlecht").value.trim(),
+    ziele: document.getElementById("f-ziele").value.trim(),
+    geaendert_am: new Date().toISOString()
+  };
+  let antwort;
+  if (bearbeiteId) antwort = await TEAM.db.from("spiele").update(daten).eq("id", bearbeiteId);
+  else { daten.name = TEAM.anzeigeName(); antwort = await TEAM.db.from("spiele").insert(daten); }
+  if (antwort.error) { TEAM.hinweis("Speichern fehlgeschlagen."); return; }
+  TEAM.hinweis("Spiel gespeichert ✓");
+  document.getElementById("formular").hidden = true;
+  bearbeiteId = null;
+  await ladeAlles();
+});
+
+TEAM.start("spiele", async function () {
+  await ladeAlles();
+  if (new URLSearchParams(location.search).get("neu") === "1") oeffneFormular(null);
+});
+</script>
+</body>
+</html>

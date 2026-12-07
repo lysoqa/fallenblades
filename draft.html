@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#D7263D">
 <title>Draft – Fallen Blades (FBL)</title>
 <meta name="robots" content="noindex, nofollow">
 <style>
@@ -203,6 +207,18 @@
   .teamnav a:hover { color: var(--text); }
   .teamnav a.aktiv { color: var(--text); border-bottom-color: var(--akzent); }
 
+  /* Kommentare */
+  .kommentare { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 12px; }
+  .kommentare h2 { margin: 16px 0 0; font-size: 28px; font-weight: 600; }
+  .kommentar { background: var(--karte); border: 1px solid var(--linie); border-radius: 10px; padding: 12px 14px; }
+  .kommentar-kopf { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 6px; }
+  .kommentar-kopf strong { font-size: 14px; }
+  .kommentar-kopf span { font-size: 12px; color: var(--label); }
+  .kommentar p { margin: 0; white-space: pre-line; line-height: 1.5; font-size: 15px; }
+  .kommentar button { margin-top: 8px; padding: 6px 10px; font-size: 12px; }
+  .kommentar-eingabe { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+  .kommentar-eingabe textarea { flex: 1 1 320px; min-height: 64px; }
+
   footer { border-top: 1px solid var(--linie); }
   footer .container { padding-top: 24px; padding-bottom: 24px; font-size: 13px; color: var(--label); line-height: 1.6; }
 </style>
@@ -240,6 +256,7 @@
   <a href="verfuegbarkeit.html">Verfügbarkeit</a>
   <a href="scouting.html">Scouting</a>
   <a href="pools.html">Champion-Pools</a>
+  <a href="spiele.html">Spiele &amp; VODs</a>
 </div></nav>
 
 <!-- ===== ANSICHT: LADEN ===== -->
@@ -330,6 +347,17 @@
       <button type="button" class="btn" id="knopf-neu-speichern" hidden>Als neuen Draft speichern</button>
       <button type="button" class="btn btn-discord" id="knopf-discord">In Discord posten</button>
     </div>
+
+    <!-- Kommentare zum geöffneten Draft -->
+    <section class="kommentare" id="kommentare" hidden aria-label="Kommentare">
+      <h2 class="titel-schrift">Kommentare</h2>
+      <div id="kommentar-liste"></div>
+      <div class="kommentar-eingabe">
+        <label for="kommentar-text" class="unterlabel" hidden>Kommentar schreiben</label>
+        <textarea class="notizen" id="kommentar-text" maxlength="1000" placeholder="Was denkst du zu diesem Draft? (Strg + Enter zum Senden)"></textarea>
+        <button type="button" class="btn btn-akzent" id="knopf-kommentar">Senden</button>
+      </div>
+    </section>
 
     <!-- Gespeicherte Drafts -->
     <section class="gespeichert" aria-label="Gespeicherte Drafts">
@@ -607,6 +635,7 @@ document.getElementById("knopf-reset").addEventListener("click", function () {
   document.getElementById("notizen").value = "";
   document.getElementById("titel").value = "";
   offenerDraftId = null;
+  ladeKommentare();
   zeigeListe();
   history.replaceState(null, "", location.pathname);
   zeigeAlles();
@@ -718,6 +747,12 @@ async function pruefeZugang(session) {
     return;
   }
   zeigeAnsicht("tool");
+  const adminAntwort = await db.rpc("ist_admin");
+  if (adminAntwort.data === true && !document.getElementById("nav-admin")) {
+    const a = document.createElement("a");
+    a.href = "admin.html"; a.id = "nav-admin"; a.textContent = "Admin";
+    document.querySelector("#teamnav .container").appendChild(a);
+  }
   if (!gestartet) {
     gestartet = true;
     await ladeChampions();
@@ -765,11 +800,24 @@ function datum(text) {
   return new Date(text).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
+let spielErgebnisse = [];   // { draft_id, ergebnis } aus "Spiele & VODs"
+
 async function ladeGespeicherte() {
-  const antwort = await db.from("drafts").select("*").order("geaendert_am", { ascending: false });
+  const [antwort, spiele] = await Promise.all([
+    db.from("drafts").select("*").order("geaendert_am", { ascending: false }),
+    db.from("spiele").select("draft_id,ergebnis")
+  ]);
   if (antwort.error) { zeigeHinweis("Drafts konnten nicht geladen werden."); return; }
   gespeicherteDrafts = antwort.data;
+  spielErgebnisse = spiele.error ? [] : spiele.data;
   zeigeListe();
+}
+
+function draftBilanz(id) {
+  const liste = spielErgebnisse.filter(function (e) { return e.draft_id === id && e.ergebnis; });
+  if (!liste.length) return "";
+  const s = liste.filter(function (e) { return e.ergebnis === "sieg"; }).length;
+  return " · Bilanz " + s + ":" + (liste.length - s);
 }
 
 function zeigeListe() {
@@ -793,7 +841,7 @@ function zeigeListe() {
     const meta = document.createElement("div");
     meta.className = "meta";
     const d = eintrag.daten || {};
-    meta.textContent = (d.nb || "Blau") + " vs. " + (d.nr || "Rot") + " · " + datum(eintrag.geaendert_am) + (eintrag.ersteller_name ? " · " + eintrag.ersteller_name : "");
+    meta.textContent = (d.nb || "Blau") + " vs. " + (d.nr || "Rot") + " · " + datum(eintrag.geaendert_am) + (eintrag.ersteller_name ? " · " + eintrag.ersteller_name : "") + draftBilanz(eintrag.id);
     const icons = document.createElement("div");
     icons.className = "icons";
     [].concat(d.bp || [], d.rp || []).filter(function (id) { return id && championNachId[id]; }).forEach(function (id) {
@@ -832,6 +880,7 @@ function oeffneDraft(eintrag) {
   document.getElementById("notizen").value = d.n || "";
   document.getElementById("titel").value = eintrag.titel;
   offenerDraftId = eintrag.id;
+  ladeKommentare();
   gewaehlterSlot = null;
   zeigeAlles();
   zeigeListe();
@@ -853,6 +902,7 @@ async function speichere(alsNeu) {
   }
   if (antwort.error) { zeigeHinweis("Speichern fehlgeschlagen."); return false; }
   offenerDraftId = antwort.data.id;
+  ladeKommentare();
   zeigeHinweis("Draft gespeichert ✓");
   await ladeGespeicherte();
   return true;
@@ -883,10 +933,64 @@ async function loescheDraft(eintrag, knopf) {
   }
   const antwort = await db.from("drafts").delete().eq("id", eintrag.id);
   if (antwort.error) { zeigeHinweis("Löschen fehlgeschlagen."); return; }
-  if (offenerDraftId === eintrag.id) offenerDraftId = null;
+  if (offenerDraftId === eintrag.id) { offenerDraftId = null; ladeKommentare(); }
   zeigeHinweis("Draft gelöscht.");
   await ladeGespeicherte();
 }
+
+// =====================================================================
+//  KOMMENTARE ZUM GEÖFFNETEN DRAFT
+// =====================================================================
+async function ladeKommentare() {
+  const box = document.getElementById("kommentare");
+  box.hidden = !offenerDraftId;
+  if (!offenerDraftId) return;
+  const liste = document.getElementById("kommentar-liste");
+  const antwort = await db.from("draft_kommentare").select("*").eq("draft_id", offenerDraftId).order("erstellt_am");
+  liste.innerHTML = "";
+  if (antwort.error) { liste.textContent = "Kommentare konnten nicht geladen werden."; return; }
+  if (!antwort.data.length) {
+    const p = document.createElement("p"); p.className = "status-info"; p.textContent = "Noch keine Kommentare zu diesem Draft.";
+    liste.appendChild(p); return;
+  }
+  antwort.data.forEach(function (k) {
+    const box2 = document.createElement("article"); box2.className = "kommentar";
+    const kopf = document.createElement("div"); kopf.className = "kommentar-kopf";
+    const name = document.createElement("strong"); name.textContent = k.name || "Spieler";
+    const zeit = document.createElement("span"); zeit.textContent = datum(k.erstellt_am);
+    kopf.append(name, zeit);
+    const text = document.createElement("p"); text.textContent = k.text;
+    box2.append(kopf, text);
+    if (k.user_id === nutzer.id) {
+      const weg = document.createElement("button"); weg.type = "button"; weg.className = "btn btn-loeschen"; weg.textContent = "Löschen";
+      weg.addEventListener("click", async function () {
+        if (weg.dataset.sicher !== "ja") { weg.dataset.sicher = "ja"; weg.textContent = "Wirklich?"; setTimeout(function () { weg.dataset.sicher = ""; weg.textContent = "Löschen"; }, 3000); return; }
+        const a = await db.from("draft_kommentare").delete().eq("id", k.id);
+        if (a.error) { zeigeHinweis("Löschen fehlgeschlagen."); return; }
+        ladeKommentare();
+      });
+      box2.appendChild(weg);
+    }
+    liste.appendChild(box2);
+  });
+}
+
+async function sendeKommentar() {
+  const feld = document.getElementById("kommentar-text");
+  const text = feld.value.trim();
+  if (!text || !offenerDraftId) return;
+  const knopf = document.getElementById("knopf-kommentar");
+  knopf.disabled = true;
+  const antwort = await db.from("draft_kommentare").insert({ draft_id: offenerDraftId, text: text, name: anzeigeName(nutzer) });
+  knopf.disabled = false;
+  if (antwort.error) { zeigeHinweis("Kommentar konnte nicht gespeichert werden."); return; }
+  feld.value = "";
+  ladeKommentare();
+}
+document.getElementById("knopf-kommentar").addEventListener("click", sendeKommentar);
+document.getElementById("kommentar-text").addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) sendeKommentar();
+});
 
 document.getElementById("knopf-speichern").addEventListener("click", function () { speichere(false); });
 document.getElementById("knopf-neu-speichern").addEventListener("click", function () { speichere(true); });

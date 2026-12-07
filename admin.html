@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#D7263D">
+<title>Admin – Fallen Blades (FBL)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="css/team.css">
+<style>
+  h2.abschnitt { margin: 36px 0 6px; font-size: 28px; font-weight: 600; }
+  .abschnitt-info { margin: 0 0 14px; }
+  .tabelle-box { overflow-x: auto; border: 1px solid var(--linie); border-radius: 12px; background: var(--karte); }
+  table { width: 100%; border-collapse: collapse; min-width: 640px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--linie); vertical-align: middle; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--label); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td .feld { padding: 8px 10px; font-size: 14px; }
+  .id { font-family: Consolas, monospace; font-size: 13px; color: var(--text-leise); }
+  .knopfreihe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .formular { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+  .leer { color: var(--text-leise); padding: 16px 12px; }
+  .abzeichen { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--rahmen); color: var(--text-leise); }
+  .abzeichen.admin { border-color: var(--akzent); color: #FF8A99; }
+  .check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-leise); cursor: pointer; white-space: nowrap; }
+  .check input { width: 18px; height: 18px; accent-color: var(--akzent); }
+  textarea.feld { min-height: 44px; }
+</style>
+</head>
+<body>
+<div id="team-oben"></div>
+
+<main class="container" id="ansicht-inhalt" hidden>
+  <div class="titelzeile">
+    <div>
+      <p class="liga">Team-Bereich</p>
+      <h1 class="titel-schrift">Admin</h1>
+    </div>
+  </div>
+
+  <div id="kein-admin" class="karte" hidden>
+    <p style="margin:0">Diese Seite ist nur für Admins. Wenn du glaubst, dass das ein Fehler ist, sprich Lysoqa an.</p>
+  </div>
+
+  <div id="admin-inhalt" hidden>
+    <!-- Warteliste -->
+    <h2 class="abschnitt titel-schrift">Warteliste</h2>
+    <p class="leise abschnitt-info">Leute, die sich schon mit Discord eingeloggt haben, aber noch nicht freigeschaltet sind.</p>
+    <div class="tabelle-box">
+      <table>
+        <thead><tr><th>Name</th><th>Discord-ID</th><th>Zuletzt eingeloggt</th><th></th></tr></thead>
+        <tbody id="warteliste"></tbody>
+      </table>
+    </div>
+
+    <!-- Mitglieder -->
+    <h2 class="abschnitt titel-schrift">Freigeschaltet</h2>
+    <p class="leise abschnitt-info">Admins können diese Seite sehen und Leute freischalten. Deinen eigenen Eintrag kannst du nicht ändern, damit du dich nicht aussperrst.</p>
+    <div class="tabelle-box">
+      <table>
+        <thead><tr><th>Name</th><th>Discord-ID</th><th>Rolle</th><th></th></tr></thead>
+        <tbody id="mitglieder"></tbody>
+      </table>
+    </div>
+
+    <div class="karte" style="margin-top:14px">
+      <span class="label">Per Discord-ID freischalten</span>
+      <div class="formular">
+        <div><label class="label" for="neu-id">Discord-ID</label><input class="feld" id="neu-id" inputmode="numeric" placeholder="z. B. 272470753121927178"></div>
+        <div><label class="label" for="neu-name">Name</label><input class="feld" id="neu-name" maxlength="60" placeholder="z. B. Lichtwer"></div>
+        <div><button type="button" class="btn btn-akzent" id="knopf-neu">Freischalten</button></div>
+      </div>
+    </div>
+
+    <!-- Erinnerungen -->
+    <h2 class="abschnitt titel-schrift">Discord-Erinnerungen</h2>
+    <p class="leise abschnitt-info">Diese Nachrichten schickt die Seite automatisch jede Woche in euren Discord-Channel (über denselben Webhook wie die Drafts). Die Uhrzeit ist deutsche Zeit, die Nachricht kommt bis zu 5 Minuten später.</p>
+    <div class="tabelle-box">
+      <table>
+        <thead><tr><th>Tag</th><th>Uhrzeit</th><th>Text</th><th>Optionen</th><th></th></tr></thead>
+        <tbody id="erinnerungen"></tbody>
+      </table>
+    </div>
+    <div class="karte" style="margin-top:14px">
+      <span class="label">Neue Erinnerung</span>
+      <div class="formular">
+        <div><label class="label" for="er-tag">Wochentag</label><select class="feld" id="er-tag"></select></div>
+        <div><label class="label" for="er-zeit">Uhrzeit</label><input class="feld" id="er-zeit" type="time" value="18:00"></div>
+        <div style="grid-column: span 2"><label class="label" for="er-text">Text</label><input class="feld" id="er-text" maxlength="1500" placeholder="z. B. Tragt bitte eure Zeiten für nächste Woche ein: fallenblades.de/verfuegbarkeit.html"></div>
+        <div><label class="check"><input type="checkbox" id="er-ping"> @everyone pingen</label></div>
+        <div><button type="button" class="btn btn-akzent" id="knopf-er-neu">Hinzufügen</button></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<script src="js/team.js"></script>
+<script>
+const TAGE = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+let eigeneId = "";
+
+function datumZeit(text) {
+  if (!text) return "–";
+  return new Date(text).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+// ----- Warteliste -----
+async function ladeWarteliste() {
+  const body = document.getElementById("warteliste");
+  const antwort = await TEAM.db.rpc("warteliste");
+  body.innerHTML = "";
+  if (antwort.error) { body.innerHTML = '<tr><td colspan="4" class="leer">Konnte nicht geladen werden.</td></tr>'; return; }
+  if (!antwort.data.length) { body.innerHTML = '<tr><td colspan="4" class="leer">Niemand wartet gerade.</td></tr>'; return; }
+  antwort.data.forEach(function (w) {
+    const tr = document.createElement("tr");
+    tr.appendChild(TEAM.element("td", "", w.name));
+    tr.appendChild(TEAM.element("td", "id", w.discord_id));
+    tr.appendChild(TEAM.element("td", "leise", datumZeit(w.zuletzt)));
+    const td = document.createElement("td");
+    const knopf = TEAM.element("button", "btn btn-akzent btn-klein", "Freischalten");
+    knopf.type = "button";
+    knopf.addEventListener("click", function () { freischalten(w.discord_id, w.name, knopf); });
+    td.appendChild(knopf);
+    tr.appendChild(td);
+    body.appendChild(tr);
+  });
+}
+
+async function freischalten(id, name, knopf) {
+  if (knopf) knopf.disabled = true;
+  const antwort = await TEAM.db.from("freigaben").insert({ discord_id: id, name: name.slice(0, 60) });
+  if (antwort.error) {
+    TEAM.hinweis(antwort.error.code === "23505" ? "Diese ID ist schon freigeschaltet." : "Freischalten fehlgeschlagen.");
+    if (knopf) knopf.disabled = false;
+    return;
+  }
+  TEAM.hinweis(name + " ist freigeschaltet ✓");
+  await Promise.all([ladeWarteliste(), ladeMitglieder()]);
+}
+
+// ----- Mitglieder -----
+async function ladeMitglieder() {
+  const body = document.getElementById("mitglieder");
+  const antwort = await TEAM.db.from("freigaben").select("*").order("erstellt_am");
+  body.innerHTML = "";
+  if (antwort.error) { body.innerHTML = '<tr><td colspan="4" class="leer">Konnte nicht geladen werden.</td></tr>'; return; }
+  antwort.data.forEach(function (m) {
+    const eigener = m.discord_id === eigeneId;
+    const tr = document.createElement("tr");
+    const nameTd = document.createElement("td");
+    nameTd.appendChild(TEAM.element("strong", "", m.name));
+    if (eigener) nameTd.appendChild(TEAM.element("span", "leise", " (du)"));
+    tr.appendChild(nameTd);
+    tr.appendChild(TEAM.element("td", "id", m.discord_id));
+
+    const rolleTd = document.createElement("td");
+    if (eigener) {
+      rolleTd.appendChild(TEAM.element("span", "abzeichen" + (m.rolle === "admin" ? " admin" : ""), m.rolle === "admin" ? "Admin" : "Spieler"));
+    } else {
+      const auswahl = TEAM.element("select", "feld");
+      auswahl.setAttribute("aria-label", "Rolle von " + m.name);
+      [["spieler", "Spieler"], ["admin", "Admin"]].forEach(function (o) {
+        const opt = document.createElement("option");
+        opt.value = o[0]; opt.textContent = o[1]; opt.selected = m.rolle === o[0];
+        auswahl.appendChild(opt);
+      });
+      auswahl.addEventListener("change", async function () {
+        const a = await TEAM.db.from("freigaben").update({ rolle: auswahl.value }).eq("discord_id", m.discord_id);
+        TEAM.hinweis(a.error ? "Ändern fehlgeschlagen." : m.name + " ist jetzt " + (auswahl.value === "admin" ? "Admin" : "Spieler") + " ✓");
+      });
+      rolleTd.appendChild(auswahl);
+    }
+    tr.appendChild(rolleTd);
+
+    const aktionTd = document.createElement("td");
+    if (!eigener) {
+      const weg = TEAM.element("button", "btn btn-loeschen btn-klein", "Entfernen");
+      weg.type = "button";
+      TEAM.sicherheitsklick(weg, async function () {
+        const a = await TEAM.db.from("freigaben").delete().eq("discord_id", m.discord_id);
+        if (a.error) { TEAM.hinweis("Entfernen fehlgeschlagen."); return; }
+        TEAM.hinweis(m.name + " hat keinen Zugriff mehr.");
+        await Promise.all([ladeMitglieder(), ladeWarteliste()]);
+      });
+      aktionTd.appendChild(weg);
+    }
+    tr.appendChild(aktionTd);
+    body.appendChild(tr);
+  });
+}
+
+document.getElementById("knopf-neu").addEventListener("click", function () {
+  const id = document.getElementById("neu-id").value.trim();
+  const name = document.getElementById("neu-name").value.trim();
+  if (!/^\d{5,25}$/.test(id)) { TEAM.hinweis("Die Discord-ID besteht nur aus Ziffern."); return; }
+  if (!name) { TEAM.hinweis("Bitte einen Namen eingeben."); return; }
+  freischalten(id, name).then(function () {
+    document.getElementById("neu-id").value = "";
+    document.getElementById("neu-name").value = "";
+  });
+});
+
+// ----- Erinnerungen -----
+function tagAuswahl(wert) {
+  const auswahl = TEAM.element("select", "feld");
+  TAGE.forEach(function (t, i) {
+    const opt = document.createElement("option");
+    opt.value = String(i + 1); opt.textContent = t; opt.selected = Number(wert) === i + 1;
+    auswahl.appendChild(opt);
+  });
+  return auswahl;
+}
+
+function checkbox(text, an) {
+  const label = TEAM.element("label", "check");
+  const box = document.createElement("input");
+  box.type = "checkbox"; box.checked = !!an;
+  label.append(box, document.createTextNode(text));
+  return [label, box];
+}
+
+async function ladeErinnerungen() {
+  const body = document.getElementById("erinnerungen");
+  const antwort = await TEAM.db.from("erinnerungen").select("*").order("wochentag");
+  body.innerHTML = "";
+  if (antwort.error) { body.innerHTML = '<tr><td colspan="5" class="leer">Konnte nicht geladen werden.</td></tr>'; return; }
+  const liste = antwort.data.slice().sort(function (a, b) { return a.wochentag - b.wochentag || String(a.uhrzeit).localeCompare(String(b.uhrzeit)); });
+  if (!liste.length) { body.innerHTML = '<tr><td colspan="5" class="leer">Noch keine Erinnerungen.</td></tr>'; return; }
+  liste.forEach(function (e) {
+    const tr = document.createElement("tr");
+    const tag = tagAuswahl(e.wochentag); tag.setAttribute("aria-label", "Wochentag");
+    const zeit = TEAM.element("input", "feld"); zeit.type = "time"; zeit.value = String(e.uhrzeit).slice(0, 5); zeit.setAttribute("aria-label", "Uhrzeit");
+    const text = TEAM.element("textarea", "feld"); text.value = e.text; text.maxLength = 1500; text.setAttribute("aria-label", "Text");
+    const ping = checkbox("@everyone", e.ping);
+    const aktiv = checkbox("aktiv", e.aktiv);
+    const optionen = TEAM.element("div", "knopfreihe"); optionen.append(ping[0], aktiv[0]);
+    if (e.letzte_sendung) optionen.appendChild(TEAM.element("span", "leise", "zuletzt: " + new Date(e.letzte_sendung).toLocaleDateString("de-DE")));
+
+    const knoepfe = TEAM.element("div", "knopfreihe");
+    const speichern = TEAM.element("button", "btn btn-akzent btn-klein", "Speichern"); speichern.type = "button";
+    speichern.addEventListener("click", async function () {
+      if (!text.value.trim()) { TEAM.hinweis("Der Text darf nicht leer sein."); return; }
+      const a = await TEAM.db.from("erinnerungen").update({
+        wochentag: Number(tag.value), uhrzeit: zeit.value, text: text.value.trim(), ping: ping[1].checked, aktiv: aktiv[1].checked
+      }).eq("id", e.id);
+      TEAM.hinweis(a.error ? "Speichern fehlgeschlagen." : "Erinnerung gespeichert ✓");
+    });
+    const testen = TEAM.element("button", "btn btn-klein", "Test senden"); testen.type = "button";
+    testen.addEventListener("click", async function () {
+      testen.disabled = true;
+      const a = await TEAM.db.rpc("teste_erinnerung", { erinnerung_id: e.id });
+      TEAM.hinweis(a.error ? "Test fehlgeschlagen: " + a.error.message : "Test in Discord gesendet (ohne Ping) ✓");
+      setTimeout(function () { testen.disabled = false; }, 3000);
+    });
+    const loeschen = TEAM.element("button", "btn btn-loeschen btn-klein", "Löschen"); loeschen.type = "button";
+    TEAM.sicherheitsklick(loeschen, async function () {
+      const a = await TEAM.db.from("erinnerungen").delete().eq("id", e.id);
+      if (a.error) { TEAM.hinweis("Löschen fehlgeschlagen."); return; }
+      ladeErinnerungen();
+    });
+    knoepfe.append(speichern, testen, loeschen);
+
+    [tag, zeit, text, optionen, knoepfe].forEach(function (inhalt) { const td = document.createElement("td"); td.appendChild(inhalt); tr.appendChild(td); });
+    body.appendChild(tr);
+  });
+}
+
+document.getElementById("knopf-er-neu").addEventListener("click", async function () {
+  const text = document.getElementById("er-text").value.trim();
+  const zeit = document.getElementById("er-zeit").value;
+  if (!text) { TEAM.hinweis("Bitte einen Text eingeben."); return; }
+  if (!zeit) { TEAM.hinweis("Bitte eine Uhrzeit wählen."); return; }
+  const a = await TEAM.db.from("erinnerungen").insert({
+    wochentag: Number(document.getElementById("er-tag").value), uhrzeit: zeit, text: text,
+    ping: document.getElementById("er-ping").checked
+  });
+  if (a.error) { TEAM.hinweis("Anlegen fehlgeschlagen."); return; }
+  document.getElementById("er-text").value = "";
+  document.getElementById("er-ping").checked = false;
+  TEAM.hinweis("Erinnerung angelegt ✓");
+  ladeErinnerungen();
+});
+
+(function () {
+  const auswahl = document.getElementById("er-tag");
+  TAGE.forEach(function (t, i) { const o = document.createElement("option"); o.value = String(i + 1); o.textContent = t; if (i === 6) o.selected = true; auswahl.appendChild(o); });
+})();
+
+TEAM.start("admin", async function () {
+  if (!TEAM.istAdmin) { document.getElementById("kein-admin").hidden = false; return; }
+  document.getElementById("admin-inhalt").hidden = false;
+  const idAntwort = await TEAM.db.rpc("eigene_discord_id");
+  eigeneId = idAntwort.data || "";
+  await Promise.all([ladeWarteliste(), ladeMitglieder(), ladeErinnerungen()]);
+});
+</script>
+</body>
+</html>
