@@ -10,38 +10,59 @@
   .wochenwahl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .wochenwahl .kw { font-size: 18px; font-weight: 600; min-width: 230px; text-align: center; }
 
+  h2.abschnitt { margin: 32px 0 6px; font-size: 28px; font-weight: 600; }
+  .abschnitt-info { margin: 0 0 14px; }
+
   .tabelle-box { overflow-x: auto; border: 1px solid var(--linie); border-radius: 12px; background: var(--karte); }
   table { width: 100%; border-collapse: collapse; min-width: 760px; }
-  th, td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--linie); }
-  th { font-size: 13px; font-weight: 600; color: var(--text-leise); }
-  th .tag { display: block; font-size: 15px; color: var(--text); }
-  th.heute .tag { color: var(--akzent); }
-  td.name, th.name { text-align: left; padding-left: 16px; font-weight: 600; white-space: nowrap; }
-  tr.ich td.name { color: #fff; }
-  tr.ich td.name::after { content: " (du)"; color: var(--label); font-weight: 400; font-size: 13px; }
-  tfoot td { font-weight: 600; border-bottom: 0; }
+  th, td { padding: 5px; text-align: center; }
+  thead th { padding: 10px 5px; font-size: 13px; font-weight: 600; color: var(--text-leise); border-bottom: 1px solid var(--linie); }
+  thead th .tag { display: block; font-size: 15px; color: var(--text); }
+  thead th.heute .tag { color: var(--akzent); }
+  th.zeit { width: 86px; font-size: 13px; color: var(--text-leise); font-weight: 600; white-space: nowrap; padding-left: 12px; text-align: left; }
 
-  .zelle {
-    width: 100%; min-width: 76px; height: 44px; border-radius: 8px; border: 1px solid var(--linie);
-    background: var(--hintergrund); color: var(--label); font-size: 14px; font-weight: 600;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  /* Tag-Kopf in "Meine Zeiten" ist ein Knopf (ganzen Tag umschalten) */
+  .tag-knopf { width: 100%; background: transparent; border: 1px solid transparent; border-radius: 8px; color: inherit; cursor: pointer; padding: 4px; font: inherit; }
+  .tag-knopf:hover { border-color: var(--rahmen); }
+
+  /* Meine Zeiten */
+  .slot {
+    width: 100%; height: 38px; border-radius: 7px; border: 1px solid var(--linie);
+    background: var(--hintergrund); color: var(--label); cursor: pointer; font-size: 15px; font-weight: 700;
   }
-  button.zelle { cursor: pointer; }
-  button.zelle:hover { border-color: var(--text-leise); }
-  .zelle.ja { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.5); color: var(--gruen); }
-  .zelle.vielleicht { background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.45); color: var(--gelb); }
-  .zelle.nein { background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.4); color: var(--rot); }
+  .slot:hover { border-color: var(--text-leise); }
+  .slot.an { background: rgba(52, 211, 153, 0.18); border-color: rgba(52, 211, 153, 0.6); color: var(--gruen); }
+  .slot:disabled { cursor: wait; }
 
-  .summe { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; }
-  .summe .zahl { font-size: 18px; }
-  .summe.alle { color: var(--gruen); }
-  .summe.alle .zahl::before { content: "✓ "; }
-  .summe small { font-weight: 400; color: var(--label); font-size: 12px; }
+  /* Team-Übersicht (Heatmap) */
+  .feld-team {
+    width: 100%; height: 38px; border-radius: 7px; border: 1px solid var(--linie); cursor: pointer;
+    background: var(--hintergrund); color: var(--text-leise); font-size: 14px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .feld-team:hover { border-color: var(--text-leise); }
+  .feld-team.gewaehlt { outline: 2px solid #fff; outline-offset: 1px; }
+  .feld-team.alle { border-color: var(--gruen); color: #fff; }
+  .feld-team.alle::before { content: "✓"; color: var(--gruen); }
 
-  .legende { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; font-size: 14px; color: var(--text-leise); align-items: center; }
-  .legende .zelle { width: auto; min-width: 0; height: 30px; padding: 0 10px; }
+  .details { margin-top: 14px; padding: 16px 18px; }
+  .details h3 { margin: 0 0 10px; font-size: 17px; }
+  .namen { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+  .namen li { padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid var(--rahmen); }
+  .namen.kann li { border-color: rgba(52, 211, 153, 0.6); color: var(--gruen); background: rgba(52, 211, 153, 0.1); }
+  .namen.fehlt li { color: var(--text-leise); }
+  .details .zeile { margin-top: 10px; font-size: 13px; color: var(--label); text-transform: uppercase; letter-spacing: 1px; }
 
-  .tipp { margin: 12px 0 0; }
+  .beste { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .beste button {
+    text-align: left; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--linie);
+    background: var(--karte); color: var(--text); cursor: pointer; display: flex; justify-content: space-between; gap: 10px; align-items: center;
+  }
+  .beste button:hover { border-color: var(--rahmen); }
+  .beste .anzahl { font-weight: 700; white-space: nowrap; }
+  .beste .anzahl.alle { color: var(--gruen); }
+  .beste .wann strong { display: block; }
+  .beste .wann span { font-size: 13px; color: var(--text-leise); }
 </style>
 </head>
 <body>
@@ -61,149 +82,263 @@
     </div>
   </div>
 
+  <!-- 1) Eigene Zeiten -->
+  <h2 class="abschnitt titel-schrift">Meine Zeiten</h2>
+  <p class="leise abschnitt-info">Klick auf die Stunden, in denen du kannst. Ein Klick auf den Tag oben markiert den ganzen Tag (oder nimmt ihn wieder raus).</p>
   <div class="tabelle-box">
-    <table>
-      <thead><tr id="kopfzeile"></tr></thead>
-      <tbody id="zeilen"></tbody>
-      <tfoot><tr id="summenzeile"></tr></tfoot>
+    <table aria-label="Meine Zeiten">
+      <thead><tr id="kopf-meine"></tr></thead>
+      <tbody id="zeilen-meine"></tbody>
     </table>
   </div>
 
-  <div class="legende">
-    <span class="zelle ja">✓ Kann</span>
-    <span class="zelle vielleicht">~ Vielleicht</span>
-    <span class="zelle nein">✗ Kann nicht</span>
-    <span class="zelle">– Offen</span>
+  <!-- 2) Team-Übersicht -->
+  <h2 class="abschnitt titel-schrift">Team-Übersicht</h2>
+  <p class="leise abschnitt-info">Die Zahl zeigt, wie viele Spieler in dieser Stunde können. Je kräftiger, desto mehr. Grün mit ✓ heißt: mindestens <span id="mindest-text">5</span>. Klick auf eine Stunde zeigt, wer kann.</p>
+  <div class="tabelle-box">
+    <table aria-label="Team-Übersicht">
+      <thead><tr id="kopf-team"></tr></thead>
+      <tbody id="zeilen-team"></tbody>
+    </table>
   </div>
-  <p class="leise tipp">Klick auf deine eigenen Felder: Kann → Vielleicht → Kann nicht → offen. In der unteren Zeile siehst du, wie viele an dem Tag können. Grün bedeutet: mindestens fünf Zusagen.</p>
+  <div class="karte details" id="details" aria-live="polite">
+    <p class="leise" style="margin:0">Wähle oben eine Stunde aus, um zu sehen, wer dann kann.</p>
+  </div>
+
+  <!-- 3) Beste Zeiten -->
+  <h2 class="abschnitt titel-schrift">Beste Zeiten der Woche</h2>
+  <div class="beste" id="beste"></div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
 <script src="js/team.js"></script>
 <script>
-const MINDEST_ZUSAGEN = 5;   // ab so vielen "Kann" wird der Tag grün
-const STATUS_REIHE = [null, "ja", "vielleicht", "nein"];
-const SYMBOL = { ja: "✓", vielleicht: "~", nein: "✗" };
+// =====================================================================
+//  EINSTELLUNGEN
+// =====================================================================
+const ERSTE_STUNDE = 15;      // erster Block: 15–16 Uhr
+const LETZTE_STUNDE = 22;     // letzter Block: 22–23 Uhr
+const MINDEST_ZUSAGEN = 5;    // ab so vielen wird eine Stunde grün
 const WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+const STUNDEN = Array.from({ length: LETZTE_STUNDE - ERSTE_STUNDE + 1 }, function (_, i) { return ERSTE_STUNDE + i; });
+
+document.getElementById("mindest-text").textContent = MINDEST_ZUSAGEN;
 
 let wochenStart = montagVon(new Date());
-let eintraege = [];   // Zeilen aus der Datenbank für die angezeigte Woche
+let eintraege = [];     // { user_id, datum, stunde, name }
+let gewaehlt = null;    // { datum, stunde } in der Team-Übersicht
 
-// ----- Datums-Hilfen (immer in lokaler Zeit, damit kein Tag verrutscht) -----
+// ----- Datums-Hilfen (immer lokale Zeit) -----
 function montagVon(datum) {
   const d = new Date(datum.getFullYear(), datum.getMonth(), datum.getDate());
-  const abstand = (d.getDay() + 6) % 7; // Montag = 0
-  d.setDate(d.getDate() - abstand);
+  d.setDate(d.getDate() - (d.getDay() + 6) % 7);
   return d;
 }
 function plusTage(datum, n) { const d = new Date(datum); d.setDate(d.getDate() + n); return d; }
-function isoDatum(d) {
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-}
+function isoDatum(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function kurzDatum(d) { return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "."; }
+function ausIso(text) { const t = text.split("-"); return new Date(+t[0], +t[1] - 1, +t[2]); }
 function kalenderwoche(d) {
   const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  const tag = t.getUTCDay() || 7;
-  t.setUTCDate(t.getUTCDate() + 4 - tag);
-  const jahresStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-  return Math.ceil(((t - jahresStart) / 86400000 + 1) / 7);
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+  return Math.ceil(((t - new Date(Date.UTC(t.getUTCFullYear(), 0, 1))) / 86400000 + 1) / 7);
+}
+function tage() { return Array.from({ length: 7 }, function (_, i) { return plusTage(wochenStart, i); }); }
+function stundenText(s) { return s + "–" + (s + 1) + " Uhr"; }
+function tagText(datum) { const d = ausIso(datum); return WOCHENTAGE[(d.getDay() + 6) % 7] + " " + kurzDatum(d); }
+
+// ----- Abfragen auf den geladenen Daten -----
+function kann(userId, datum, stunde) {
+  return eintraege.some(function (e) { return e.user_id === userId && e.datum === datum && e.stunde === stunde; });
+}
+function wer(datum, stunde) {
+  return eintraege.filter(function (e) { return e.datum === datum && e.stunde === stunde; });
+}
+function personen() {
+  // ich + alle, die in dieser Woche irgendwas eingetragen haben
+  const liste = new Map();
+  liste.set(TEAM.nutzer.id, TEAM.anzeigeName());
+  eintraege.forEach(function (e) { if (!liste.has(e.user_id)) liste.set(e.user_id, e.name || "Spieler"); });
+  return liste;
 }
 
-function tageDerWoche() { return Array.from({ length: 7 }, function (_, i) { return plusTage(wochenStart, i); }); }
-
-// ----- Daten laden -----
+// ----- Laden -----
 async function ladeWoche() {
-  const tage = tageDerWoche();
+  const t = tage();
   document.getElementById("kw-text").textContent =
-    "KW " + kalenderwoche(wochenStart) + " · " + kurzDatum(tage[0]) + " – " + kurzDatum(tage[6]) + tage[6].getFullYear();
-  const antwort = await TEAM.db.from("verfuegbarkeit").select("*")
-    .gte("datum", isoDatum(tage[0])).lte("datum", isoDatum(tage[6]));
+    "KW " + kalenderwoche(wochenStart) + " · " + kurzDatum(t[0]) + " – " + kurzDatum(t[6]) + t[6].getFullYear();
+  const antwort = await TEAM.db.from("verfuegbarkeit_stunden").select("*")
+    .gte("datum", isoDatum(t[0])).lte("datum", isoDatum(t[6]));
   if (antwort.error) { TEAM.hinweis("Daten konnten nicht geladen werden."); return; }
-  eintraege = antwort.data;
-  zeige();
+  eintraege = antwort.data.map(function (e) { return { user_id: e.user_id, datum: e.datum, stunde: Number(e.stunde), name: e.name }; });
+  gewaehlt = null;
+  zeigeAlles();
 }
 
 // ----- Anzeige -----
-function zeige() {
-  const tage = tageDerWoche();
+function kopfzeile(zeile, mitKnopf) {
   const heute = isoDatum(new Date());
-  const ich = TEAM.nutzer.id;
-
-  // Kopfzeile
-  const kopf = document.getElementById("kopfzeile");
-  kopf.innerHTML = "";
-  kopf.appendChild(TEAM.element("th", "name", "Spieler"));
-  tage.forEach(function (d, i) {
+  zeile.innerHTML = "";
+  zeile.appendChild(TEAM.element("th", "zeit", "Uhrzeit"));
+  tage().forEach(function (d, i) {
     const th = TEAM.element("th", isoDatum(d) === heute ? "heute" : "");
-    th.appendChild(TEAM.element("span", "tag", WOCHENTAGE[i]));
-    th.appendChild(document.createTextNode(kurzDatum(d)));
-    kopf.appendChild(th);
-  });
-
-  // Personen sammeln: ich zuerst, dann alle mit Einträgen in dieser Woche
-  const personen = new Map();
-  personen.set(ich, TEAM.anzeigeName());
-  eintraege.forEach(function (e) { if (!personen.has(e.user_id)) personen.set(e.user_id, e.name || "Spieler"); });
-
-  const zeilen = document.getElementById("zeilen");
-  zeilen.innerHTML = "";
-  personen.forEach(function (name, userId) {
-    const tr = TEAM.element("tr", userId === ich ? "ich" : "");
-    tr.appendChild(TEAM.element("td", "name", name));
-    tage.forEach(function (d) {
-      const datum = isoDatum(d);
-      const eintrag = eintraege.find(function (e) { return e.user_id === userId && e.datum === datum; });
-      const status = eintrag ? eintrag.status : null;
-      const td = document.createElement("td");
-      const zelle = TEAM.element(userId === ich ? "button" : "span", "zelle" + (status ? " " + status : ""), status ? SYMBOL[status] : "–");
-      const beschreibung = name + ", " + WOCHENTAGE[(d.getDay() + 6) % 7] + " " + kurzDatum(d) + ": " +
-        (status === "ja" ? "kann" : status === "vielleicht" ? "vielleicht" : status === "nein" ? "kann nicht" : "offen");
-      zelle.setAttribute("aria-label", beschreibung);
-      zelle.title = beschreibung;
-      if (userId === ich) {
-        zelle.type = "button";
-        zelle.addEventListener("click", function () { wechsleStatus(datum, status, zelle); });
-      }
-      td.appendChild(zelle);
-      tr.appendChild(td);
-    });
-    zeilen.appendChild(tr);
-  });
-
-  // Summenzeile
-  const summe = document.getElementById("summenzeile");
-  summe.innerHTML = "";
-  summe.appendChild(TEAM.element("td", "name", "Zusagen"));
-  tage.forEach(function (d) {
-    const datum = isoDatum(d);
-    const ja = eintraege.filter(function (e) { return e.datum === datum && e.status === "ja"; }).length;
-    const vielleicht = eintraege.filter(function (e) { return e.datum === datum && e.status === "vielleicht"; }).length;
-    const td = document.createElement("td");
-    const box = TEAM.element("span", "summe" + (ja >= MINDEST_ZUSAGEN ? " alle" : ""));
-    box.appendChild(TEAM.element("span", "zahl", String(ja)));
-    if (vielleicht) box.appendChild(TEAM.element("small", "", "+" + vielleicht + " vielleicht"));
-    td.appendChild(box);
-    summe.appendChild(td);
+    const inhalt = mitKnopf ? TEAM.element("button", "tag-knopf") : TEAM.element("span");
+    if (mitKnopf) {
+      inhalt.type = "button";
+      inhalt.title = "Ganzen Tag umschalten";
+      inhalt.setAttribute("aria-label", WOCHENTAGE[i] + " " + kurzDatum(d) + ": ganzen Tag umschalten");
+      inhalt.addEventListener("click", function () { ganzerTag(isoDatum(d)); });
+    }
+    inhalt.appendChild(TEAM.element("span", "tag", WOCHENTAGE[i]));
+    inhalt.appendChild(document.createTextNode(kurzDatum(d)));
+    th.appendChild(inhalt);
+    zeile.appendChild(th);
   });
 }
 
-// ----- Eigenen Status ändern -----
-async function wechsleStatus(datum, aktuell, zelle) {
-  const neu = STATUS_REIHE[(STATUS_REIHE.indexOf(aktuell) + 1) % STATUS_REIHE.length];
-  zelle.disabled = true;
-  let antwort;
-  if (neu === null) {
-    antwort = await TEAM.db.from("verfuegbarkeit").delete().eq("user_id", TEAM.nutzer.id).eq("datum", datum);
-  } else {
-    antwort = await TEAM.db.from("verfuegbarkeit")
-      .upsert({ user_id: TEAM.nutzer.id, datum: datum, status: neu, name: TEAM.anzeigeName(), geaendert_am: new Date().toISOString() },
-              { onConflict: "user_id,datum" });
+function zeigeMeine() {
+  kopfzeile(document.getElementById("kopf-meine"), true);
+  const body = document.getElementById("zeilen-meine");
+  body.innerHTML = "";
+  STUNDEN.forEach(function (s) {
+    const tr = document.createElement("tr");
+    tr.appendChild(TEAM.element("th", "zeit", s + "–" + (s + 1)));
+    tage().forEach(function (d) {
+      const datum = isoDatum(d);
+      const an = kann(TEAM.nutzer.id, datum, s);
+      const td = document.createElement("td");
+      const knopf = TEAM.element("button", "slot" + (an ? " an" : ""), an ? "✓" : "");
+      knopf.type = "button";
+      knopf.setAttribute("aria-pressed", an);
+      knopf.setAttribute("aria-label", tagText(datum) + ", " + stundenText(s) + (an ? ": du kannst" : ": nicht markiert"));
+      knopf.addEventListener("click", function () { schalte(datum, s, knopf); });
+      td.appendChild(knopf);
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+
+function zeigeTeam() {
+  kopfzeile(document.getElementById("kopf-team"), false);
+  const body = document.getElementById("zeilen-team");
+  body.innerHTML = "";
+  const gesamt = Math.max(personen().size, MINDEST_ZUSAGEN);
+  STUNDEN.forEach(function (s) {
+    const tr = document.createElement("tr");
+    tr.appendChild(TEAM.element("th", "zeit", s + "–" + (s + 1)));
+    tage().forEach(function (d) {
+      const datum = isoDatum(d);
+      const anzahl = wer(datum, s).length;
+      const td = document.createElement("td");
+      const alle = anzahl >= MINDEST_ZUSAGEN;
+      const feld = TEAM.element("button", "feld-team" + (alle ? " alle" : "") +
+        (gewaehlt && gewaehlt.datum === datum && gewaehlt.stunde === s ? " gewaehlt" : ""), anzahl ? String(anzahl) : "");
+      feld.type = "button";
+      // Farbe: je mehr Leute, desto kräftiger (grün)
+      if (anzahl) {
+        const staerke = Math.min(anzahl / gesamt, 1);
+        feld.style.background = "rgba(52, 211, 153, " + (0.08 + staerke * 0.4).toFixed(2) + ")";
+        feld.style.color = staerke > 0.5 ? "#fff" : "var(--text)";
+      }
+      feld.setAttribute("aria-label", tagText(datum) + ", " + stundenText(s) + ": " + anzahl + " können");
+      feld.addEventListener("click", function () { gewaehlt = { datum: datum, stunde: s }; zeigeTeam(); zeigeDetails(); });
+      td.appendChild(feld);
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+
+function zeigeDetails() {
+  const box = document.getElementById("details");
+  box.innerHTML = "";
+  if (!gewaehlt) {
+    box.appendChild(TEAM.element("p", "leise", "Wähle oben eine Stunde aus, um zu sehen, wer dann kann."));
+    box.firstChild.style.margin = "0";
+    return;
   }
-  if (antwort.error) { TEAM.hinweis("Speichern fehlgeschlagen."); zelle.disabled = false; return; }
-  // lokal aktualisieren statt alles neu zu laden
-  eintraege = eintraege.filter(function (e) { return !(e.user_id === TEAM.nutzer.id && e.datum === datum); });
-  if (neu) eintraege.push({ user_id: TEAM.nutzer.id, datum: datum, status: neu, name: TEAM.anzeigeName() });
-  zeige();
+  const koennen = wer(gewaehlt.datum, gewaehlt.stunde);
+  const alle = personen();
+  box.appendChild(TEAM.element("h3", "", tagText(gewaehlt.datum) + " · " + stundenText(gewaehlt.stunde) + " · " + koennen.length + " können"));
+
+  box.appendChild(TEAM.element("div", "zeile", "Können"));
+  const liste = TEAM.element("ul", "namen kann");
+  if (!koennen.length) liste.appendChild(TEAM.element("li", "", "niemand"));
+  koennen.forEach(function (e) { liste.appendChild(TEAM.element("li", "", e.user_id === TEAM.nutzer.id ? "du" : (e.name || "Spieler"))); });
+  box.appendChild(liste);
+
+  const fehlen = [];
+  alle.forEach(function (name, id) { if (!koennen.some(function (e) { return e.user_id === id; })) fehlen.push(id === TEAM.nutzer.id ? "du" : name); });
+  if (fehlen.length) {
+    box.appendChild(TEAM.element("div", "zeile", "Nicht eingetragen"));
+    const l2 = TEAM.element("ul", "namen fehlt");
+    fehlen.forEach(function (n) { l2.appendChild(TEAM.element("li", "", n)); });
+    box.appendChild(l2);
+  }
+}
+
+function zeigeBeste() {
+  const box = document.getElementById("beste");
+  box.innerHTML = "";
+  const kandidaten = [];
+  tage().forEach(function (d) {
+    STUNDEN.forEach(function (s) {
+      const anzahl = wer(isoDatum(d), s).length;
+      if (anzahl) kandidaten.push({ datum: isoDatum(d), stunde: s, anzahl: anzahl });
+    });
+  });
+  kandidaten.sort(function (a, b) { return b.anzahl - a.anzahl || a.datum.localeCompare(b.datum) || a.stunde - b.stunde; });
+  if (!kandidaten.length) { box.appendChild(TEAM.element("p", "leise", "Diese Woche hat noch niemand Zeiten eingetragen.")); return; }
+  kandidaten.slice(0, 6).forEach(function (k) {
+    const knopf = TEAM.element("button");
+    knopf.type = "button";
+    const wann = TEAM.element("span", "wann");
+    wann.append(TEAM.element("strong", "", tagText(k.datum)), TEAM.element("span", "", stundenText(k.stunde)));
+    knopf.append(wann, TEAM.element("span", "anzahl" + (k.anzahl >= MINDEST_ZUSAGEN ? " alle" : ""), k.anzahl + (k.anzahl === 1 ? " Spieler" : " Spieler")));
+    knopf.addEventListener("click", function () {
+      gewaehlt = { datum: k.datum, stunde: k.stunde };
+      zeigeTeam(); zeigeDetails();
+      document.getElementById("details").scrollIntoView({ block: "center" });
+    });
+    box.appendChild(knopf);
+  });
+}
+
+function zeigeAlles() { zeigeMeine(); zeigeTeam(); zeigeDetails(); zeigeBeste(); }
+
+// ----- Eigene Zeiten ändern -----
+async function schalte(datum, stunde, knopf) {
+  knopf.disabled = true;
+  const ich = TEAM.nutzer.id;
+  let antwort;
+  if (kann(ich, datum, stunde)) {
+    antwort = await TEAM.db.from("verfuegbarkeit_stunden").delete().eq("user_id", ich).eq("datum", datum).eq("stunde", stunde);
+    if (!antwort.error) eintraege = eintraege.filter(function (e) { return !(e.user_id === ich && e.datum === datum && e.stunde === stunde); });
+  } else {
+    antwort = await TEAM.db.from("verfuegbarkeit_stunden").insert({ user_id: ich, datum: datum, stunde: stunde, name: TEAM.anzeigeName() });
+    if (!antwort.error) eintraege.push({ user_id: ich, datum: datum, stunde: stunde, name: TEAM.anzeigeName() });
+  }
+  if (antwort.error) TEAM.hinweis("Speichern fehlgeschlagen.");
+  zeigeAlles();
+}
+
+async function ganzerTag(datum) {
+  const ich = TEAM.nutzer.id;
+  const fehlend = STUNDEN.filter(function (s) { return !kann(ich, datum, s); });
+  let antwort;
+  if (fehlend.length) {
+    // ganzen Tag markieren (nur die fehlenden Stunden eintragen)
+    antwort = await TEAM.db.from("verfuegbarkeit_stunden")
+      .insert(fehlend.map(function (s) { return { user_id: ich, datum: datum, stunde: s, name: TEAM.anzeigeName() }; }));
+    if (!antwort.error) fehlend.forEach(function (s) { eintraege.push({ user_id: ich, datum: datum, stunde: s, name: TEAM.anzeigeName() }); });
+  } else {
+    // alles war markiert → ganzen Tag leeren
+    antwort = await TEAM.db.from("verfuegbarkeit_stunden").delete().eq("user_id", ich).eq("datum", datum);
+    if (!antwort.error) eintraege = eintraege.filter(function (e) { return !(e.user_id === ich && e.datum === datum); });
+  }
+  if (antwort.error) TEAM.hinweis("Speichern fehlgeschlagen.");
+  zeigeAlles();
 }
 
 document.getElementById("knopf-zurueck").addEventListener("click", function () { wochenStart = plusTage(wochenStart, -7); ladeWoche(); });
