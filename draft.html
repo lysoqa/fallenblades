@@ -353,7 +353,32 @@ const REIHENFOLGE = [
   ["rot", "pick", 3], ["blau", "pick", 3], ["blau", "pick", 4], ["rot", "pick", 4]
 ];
 
-const KLASSEN = { Fighter: "Kämpfer", Tank: "Tank", Mage: "Magier", Assassin: "Assassine", Marksman: "Schütze", Support: "Supporter" };
+// Rollen-Filter. Riot liefert keine Lanes mit, deshalb steht die Zuordnung hier.
+// Ein Champion darf in mehreren Rollen stehen. Neue Champions einfach ergänzen
+// (Name wie in Riots Daten, z. B. "MonkeyKing" für Wukong). Fehlt ein Champion,
+// erscheint er trotzdem unter "Alle".
+const ROLLEN = {
+  Toplane: ["Aatrox", "Akali", "Ambessa", "Aurora", "Camille", "Cassiopeia", "Chogath", "Darius", "DrMundo", "Fiora", "Gangplank", "Garen",
+    "Gnar", "Gragas", "Gwen", "Heimerdinger", "Illaoi", "Irelia", "Jax", "Jayce", "KSante", "Kayle", "Kennen", "Kled", "Malphite",
+    "Mordekaiser", "Nasus", "Olaf", "Ornn", "Pantheon", "Poppy", "Quinn", "Renekton", "Rengar", "Riven", "Rumble", "Ryze", "Sett", "Shen",
+    "Singed", "Sion", "TahmKench", "Teemo", "Trundle", "Tryndamere", "Urgot", "Vayne", "Vladimir", "Volibear", "Warwick", "MonkeyKing",
+    "Yasuo", "Yone", "Yorick", "Zac"],
+  Jungle: ["Amumu", "Belveth", "Brand", "Briar", "Diana", "Ekko", "Elise", "Evelynn", "Fiddlesticks", "Gragas", "Graves", "Hecarim",
+    "Ivern", "JarvanIV", "Jax", "Karthus", "Kayn", "Khazix", "Kindred", "LeeSin", "Lillia", "MasterYi", "Naafiri", "Nidalee", "Nocturne",
+    "Nunu", "Olaf", "Pantheon", "Poppy", "Rammus", "RekSai", "Rengar", "Sejuani", "Shaco", "Shyvana", "Skarner", "Sylas", "Taliyah",
+    "Talon", "Trundle", "Udyr", "Vi", "Viego", "Volibear", "Warwick", "MonkeyKing", "XinZhao", "Zac", "Zed"],
+  Midlane: ["Ahri", "Akali", "Akshan", "Anivia", "Annie", "AurelionSol", "Aurora", "Azir", "Cassiopeia", "Corki", "Diana", "Ekko",
+    "Fizz", "Galio", "Hwei", "Irelia", "Kassadin", "Katarina", "Leblanc", "Lissandra", "Lux", "Malzahar", "Mel", "Naafiri", "Neeko",
+    "Orianna", "Pantheon", "Qiyana", "Ryze", "Smolder", "Swain", "Sylas", "Syndra", "Taliyah", "Talon", "Tristana", "TwistedFate",
+    "Veigar", "Velkoz", "Vex", "Viktor", "Vladimir", "Xerath", "Yasuo", "Yone", "Zed", "Ziggs", "Zoe"],
+  Bottom: ["Aphelios", "Ashe", "Caitlyn", "Corki", "Draven", "Ezreal", "Hwei", "Jhin", "Jinx", "Kaisa", "Kalista", "Karthus", "KogMaw",
+    "Lucian", "Mel", "MissFortune", "Nilah", "Samira", "Seraphine", "Sivir", "Smolder", "Swain", "Tristana", "Twitch", "Varus", "Vayne",
+    "Xayah", "Yasuo", "Yunara", "Zeri", "Ziggs"],
+  Support: ["Alistar", "Annie", "Bard", "Blitzcrank", "Brand", "Braum", "Camille", "Elise", "Galio", "Heimerdinger", "Hwei", "Janna",
+    "Karma", "Leona", "Lulu", "Lux", "Maokai", "Mel", "Milio", "Morgana", "Nami", "Nautilus", "Neeko", "Pantheon", "Poppy", "Pyke",
+    "Rakan", "Rell", "Renata", "Senna", "Seraphine", "Shaco", "Sona", "Soraka", "Swain", "TahmKench", "Taric", "Thresh", "Velkoz",
+    "Xerath", "Yuumi", "Zilean", "Zyra"]
+};
 
 // =====================================================================
 //  ZUSTAND
@@ -421,7 +446,7 @@ function iconUrl(id) {
 // =====================================================================
 function baueFilter() {
   const box = document.getElementById("filter");
-  const alle = [["", "Alle"]].concat(Object.entries(KLASSEN));
+  const alle = [["", "Alle"]].concat(Object.keys(ROLLEN).map(function (r) { return [r, r]; }));
   alle.forEach(function (eintrag) {
     const knopf = document.createElement("button");
     knopf.type = "button";
@@ -446,7 +471,7 @@ function zeigeRaster() {
   const fertig = !aktiverSlot();
   raster.innerHTML = "";
   champions
-    .filter(function (c) { return !filterKlasse || c.tags.includes(filterKlasse); })
+    .filter(function (c) { return !filterKlasse || ROLLEN[filterKlasse].includes(c.id); })
     .filter(function (c) { return !suche || c.name.toLowerCase().includes(suche); })
     .forEach(function (c) {
       const knopf = document.createElement("button");
