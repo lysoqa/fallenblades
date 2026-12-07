@@ -114,14 +114,24 @@
   .katze-schatten { transition: transform 0.3s, opacity 0.3s; }
   .katze-box.springt .katze-schatten { animation: schatten-klein 0.9s ease-in-out 1; }
   @keyframes schatten-klein { 50% { transform: scaleX(0.6); opacity: 0.5; } }
+  /* Herz, das beim Sprung aufsteigt */
+  .herz {
+    position: absolute; left: 70%; top: -4%; color: var(--akzent); font-size: 30px; line-height: 1; pointer-events: none;
+    animation: herz-steigt 1.3s ease-out forwards;
+  }
+  @keyframes herz-steigt {
+    0% { opacity: 0; transform: translateY(0) scale(0.6); }
+    20% { opacity: 1; transform: translateY(-12px) scale(1.15); }
+    100% { opacity: 0; transform: translateY(-90px) scale(1); }
+  }
   .katze-schatten { width: 150px; height: 14px; margin-top: -26px; border-radius: 50%; background: radial-gradient(rgba(215, 38, 61, 0.35), transparent 70%); }
   @media (max-width: 900px) {
-    .katze-box { position: static; align-self: flex-end; margin-top: -8px; }
+    .katze-box { position: relative; right: auto; bottom: auto; align-self: flex-end; margin-top: -8px; }
     .katze { --groesse: 170px; }
     .katze-schatten { width: 100px; margin-top: -16px; }
   }
   /* Wer Animationen ausgeschaltet hat, sieht die Katze stillstehen */
-  @media (prefers-reduced-motion: reduce) { .katze, .katze.springt, .katze-box.springt .katze-schatten { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .katze, .katze.springt, .katze-box.springt .katze-schatten { animation: none; } .herz { display: none; } }
 
   /* Roster */
   .bereich { padding-top: 80px; padding-bottom: 80px; display: flex; flex-direction: column; gap: 32px; }
@@ -387,6 +397,12 @@ document.getElementById("discord-knopf").addEventListener("click", function () {
     laeuft = true;
     katze.classList.add("springt");
     box.classList.add("springt");
+    const herz = document.createElement("span");
+    herz.className = "herz";
+    herz.textContent = "♥";
+    herz.setAttribute("aria-hidden", "true");
+    box.appendChild(herz);
+    setTimeout(function () { herz.remove(); }, 1400);
     setTimeout(function () {
       katze.classList.remove("springt");
       box.classList.remove("springt");
