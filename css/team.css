@@ -1,0 +1,152 @@
+/* =====================================================================
+   Gemeinsames Design für den Team-Bereich
+   (Verfügbarkeit, Scouting, Champion-Pools)
+   ===================================================================== */
+:root {
+  --akzent: #D7263D;
+  --blau: #3B82F6;
+  --hintergrund: #0E0F12;
+  --karte: #16181D;
+  --platzhalter: #1F2228;
+  --linie: #23252B;
+  --rahmen: #3A3D45;
+  --text: #E8E6E3;
+  --text-leise: #A9A9B2;
+  --label: #8E8E98;
+  --gruen: #34D399;
+  --gelb: #FBBF24;
+  --rot: #F87171;
+  --lila: #9B4DCC;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--hintergrund);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+a { color: var(--text); }
+a:hover { color: #fff; }
+button, input, select, textarea { font-family: inherit; }
+.titel-schrift { font-family: Oswald, Bahnschrift, "Arial Narrow", Impact, sans-serif; text-transform: uppercase; }
+.container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px;
+  border-radius: 6px; font-weight: 600; font-size: 14px; text-decoration: none; cursor: pointer;
+  border: 1px solid var(--rahmen); background: transparent; color: var(--text);
+}
+.btn:hover { border-color: var(--text-leise); }
+.btn:disabled { opacity: 0.5; cursor: wait; }
+.btn-akzent { background: var(--akzent); border-color: var(--akzent); color: #fff; }
+.btn-akzent:hover { filter: brightness(1.1); }
+.btn-discord { background: #5865F2; border-color: #5865F2; color: #fff; }
+.btn-discord:hover { filter: brightness(1.1); }
+.btn-klein { padding: 7px 11px; font-size: 13px; }
+.btn-loeschen:hover { border-color: var(--akzent); color: #FF6B7D; }
+
+/* Eingabefelder */
+.feld {
+  width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--rahmen);
+  background: var(--hintergrund); color: var(--text); font-size: 15px;
+}
+.feld:focus { outline: 2px solid var(--text-leise); outline-offset: 1px; }
+textarea.feld { resize: vertical; min-height: 80px; line-height: 1.5; }
+.label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--label); margin-bottom: 6px; }
+
+/* Kopfzeile */
+header { border-bottom: 1px solid var(--linie); }
+.kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; padding-bottom: 20px; }
+.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.logo span { font-size: 22px; font-weight: 700; letter-spacing: 2px; }
+.kopf nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kopf nav a { padding: 12px 14px; text-decoration: none; font-weight: 500; font-size: 15px; }
+.nutzer { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-leise); }
+.nutzer img { width: 32px; height: 32px; border-radius: 50%; }
+
+/* Unter-Navigation des Team-Bereichs */
+.teamnav { border-bottom: 1px solid var(--linie); background: var(--karte); }
+.teamnav .container { display: flex; flex-wrap: wrap; gap: 4px; }
+.teamnav a {
+  padding: 14px 16px; text-decoration: none; font-weight: 600; font-size: 14px; color: var(--text-leise);
+  border-bottom: 3px solid transparent;
+}
+.teamnav a:hover { color: var(--text); }
+.teamnav a.aktiv { color: var(--text); border-bottom-color: var(--akzent); }
+
+/* Seitentitel */
+.titelzeile { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 40px; padding-bottom: 24px; }
+.titelzeile h1 { margin: 0; font-size: 48px; font-weight: 700; letter-spacing: 1px; }
+.titelzeile .liga { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--akzent); }
+.werkzeuge { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.leise { color: var(--text-leise); font-size: 14px; }
+
+/* Karten */
+.karte { background: var(--karte); border: 1px solid var(--linie); border-radius: 12px; padding: 20px; }
+
+/* Login / Kein Zugriff */
+.hinweisbox {
+  max-width: 560px; margin: 64px auto; padding: 40px 32px; text-align: center;
+  background: var(--karte); border: 1px solid var(--linie); border-radius: 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+}
+.hinweisbox h1 { margin: 0; font-size: 40px; }
+.hinweisbox p { margin: 0; color: var(--text-leise); line-height: 1.6; }
+.id-box { font-family: Consolas, monospace; font-size: 16px; padding: 10px 14px; background: var(--hintergrund); border: 1px solid var(--rahmen); border-radius: 6px; user-select: all; }
+
+/* Champion-Icons */
+.champ-icon { width: 40px; height: 40px; border-radius: 6px; display: block; background: var(--platzhalter); }
+.champ-chip {
+  position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 3px; border: 2px solid transparent; border-radius: 8px; background: transparent; color: var(--text-leise);
+  font-size: 11px; cursor: default;
+}
+button.champ-chip { cursor: pointer; }
+button.champ-chip:hover { border-color: var(--rahmen); color: var(--text); }
+.champ-chip span { max-width: 60px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip-reihe { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; }
+.chip-plus {
+  width: 46px; height: 46px; border-radius: 8px; border: 2px dashed var(--rahmen); background: transparent;
+  color: var(--text-leise); font-size: 22px; cursor: pointer;
+}
+.chip-plus:hover { border-color: var(--text-leise); color: var(--text); }
+
+/* Champion-Auswahl (Fenster) */
+.auswahl-hintergrund {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 50;
+  display: flex; align-items: flex-start; justify-content: center; padding: 48px 16px; overflow-y: auto;
+}
+.auswahl {
+  width: 100%; max-width: 860px; background: var(--karte); border: 1px solid var(--rahmen); border-radius: 14px;
+  padding: 20px; display: flex; flex-direction: column; gap: 12px;
+}
+.auswahl-kopf { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.auswahl-kopf h2 { margin: 0; font-size: 22px; }
+.filterzeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filter { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--rahmen); background: transparent; color: var(--text-leise); font-size: 13px; cursor: pointer; }
+.filter.an { background: var(--text); color: var(--hintergrund); border-color: var(--text); }
+.auswahl-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; max-height: 56vh; overflow-y: auto; }
+.auswahl-raster button {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px; border: 2px solid transparent;
+  border-radius: 8px; background: transparent; color: var(--text-leise); cursor: pointer; font-size: 11px;
+}
+.auswahl-raster button:hover { border-color: var(--rahmen); color: var(--text); }
+.auswahl-raster button:disabled { opacity: 0.25; cursor: not-allowed; }
+.auswahl-raster img { width: 54px; height: 54px; border-radius: 6px; }
+.auswahl-raster span { max-width: 64px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Hinweis-Toast */
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 12px 18px; z-index: 60;
+  background: var(--text); color: var(--hintergrund); border-radius: 8px; font-weight: 600;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.toast.sichtbar { opacity: 1; }
+
+footer { border-top: 1px solid var(--linie); margin-top: 64px; }
+footer .container { padding-top: 24px; padding-bottom: 24px; font-size: 13px; color: var(--label); line-height: 1.6; }

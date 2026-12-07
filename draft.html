@@ -196,6 +196,13 @@
   .eintrag .knoepfe button { padding: 8px 12px; font-size: 13px; }
   .btn-loeschen:hover { border-color: var(--akzent); color: #FF6B7D; }
 
+  /* Unter-Navigation des Team-Bereichs */
+  .teamnav { border-bottom: 1px solid var(--linie); background: var(--karte); }
+  .teamnav .container { display: flex; flex-wrap: wrap; gap: 4px; }
+  .teamnav a { padding: 14px 16px; text-decoration: none; font-weight: 600; font-size: 14px; color: var(--text-leise); border-bottom: 3px solid transparent; }
+  .teamnav a:hover { color: var(--text); }
+  .teamnav a.aktiv { color: var(--text); border-bottom-color: var(--akzent); }
+
   footer { border-top: 1px solid var(--linie); }
   footer .container { padding-top: 24px; padding-bottom: 24px; font-size: 13px; color: var(--label); line-height: 1.6; }
 </style>
@@ -219,7 +226,6 @@
       <a href="index.html#spielplan">Spielplan</a>
       <a href="index.html#suchen">Wir suchen</a>
       <a href="about.html">About</a>
-      <a href="draft.html" class="aktiv" aria-current="page">Draft</a>
     </nav>
     <div class="nutzer" id="nutzer" hidden>
       <img id="nutzer-bild" alt="" hidden>
@@ -228,6 +234,13 @@
     </div>
   </div>
 </header>
+
+<nav class="teamnav" id="teamnav" aria-label="Team-Bereich" hidden><div class="container">
+  <a href="draft.html" class="aktiv" aria-current="page">Draft</a>
+  <a href="verfuegbarkeit.html">Verfügbarkeit</a>
+  <a href="scouting.html">Scouting</a>
+  <a href="pools.html">Champion-Pools</a>
+</div></nav>
 
 <!-- ===== ANSICHT: LADEN ===== -->
 <div class="container" id="ansicht-laden">
@@ -334,6 +347,7 @@
   </div>
 </footer>
 
+<script src="js/champions.js"></script>
 <!-- Supabase: Login und Datenbank -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
 <script>
@@ -343,7 +357,7 @@
 //  SUPABASE_*: Adresse und ÖFFENTLICHER Schlüssel (darf in der Seite stehen,
 //  der Schutz liegt in den Regeln der Datenbank)
 // =====================================================================
-const TABELLE_URL = "";
+const TABELLE_URL = "https://docs.google.com/spreadsheets/d/1AIrkZnBM6b0TlOdAcf8WPxcQcxliuyQWU1ozyc5SP_w/edit?usp=sharing";
 const SUPABASE_URL = "https://ctcbpqxjdzbdkdlhoqms.supabase.co";
 const SUPABASE_KEY = "sb_publishable_rZtBpMSv0RsBw4G8NE-Bgw_d0orCrXW";
 
@@ -355,32 +369,8 @@ const REIHENFOLGE = [
   ["rot", "pick", 3], ["blau", "pick", 3], ["blau", "pick", 4], ["rot", "pick", 4]
 ];
 
-// Rollen-Filter. Riot liefert keine Lanes mit, deshalb steht die Zuordnung hier.
-// Ein Champion darf in mehreren Rollen stehen. Neue Champions einfach ergänzen
-// (Name wie in Riots Daten, z. B. "MonkeyKing" für Wukong). Fehlt ein Champion,
-// erscheint er trotzdem unter "Alle".
-const ROLLEN = {
-  Toplane: ["Aatrox", "Akali", "Ambessa", "Aurora", "Camille", "Cassiopeia", "Chogath", "Darius", "DrMundo", "Fiora", "Gangplank", "Garen",
-    "Gnar", "Gragas", "Gwen", "Heimerdinger", "Illaoi", "Irelia", "Jax", "Jayce", "KSante", "Kayle", "Kennen", "Kled", "Malphite",
-    "Mordekaiser", "Nasus", "Olaf", "Ornn", "Pantheon", "Poppy", "Quinn", "Renekton", "Rengar", "Riven", "Rumble", "Ryze", "Sett", "Shen",
-    "Singed", "Sion", "TahmKench", "Teemo", "Trundle", "Tryndamere", "Urgot", "Vayne", "Vladimir", "Volibear", "Warwick", "MonkeyKing",
-    "Yasuo", "Yone", "Yorick", "Zac"],
-  Jungle: ["Amumu", "Belveth", "Brand", "Briar", "Diana", "Ekko", "Elise", "Evelynn", "Fiddlesticks", "Gragas", "Graves", "Hecarim",
-    "Ivern", "JarvanIV", "Jax", "Karthus", "Kayn", "Khazix", "Kindred", "LeeSin", "Lillia", "MasterYi", "Naafiri", "Nidalee", "Nocturne",
-    "Nunu", "Olaf", "Pantheon", "Poppy", "Rammus", "RekSai", "Rengar", "Sejuani", "Shaco", "Shyvana", "Skarner", "Sylas", "Taliyah",
-    "Talon", "Trundle", "Udyr", "Vi", "Viego", "Volibear", "Warwick", "MonkeyKing", "XinZhao", "Zac", "Zed"],
-  Midlane: ["Ahri", "Akali", "Akshan", "Anivia", "Annie", "AurelionSol", "Aurora", "Azir", "Cassiopeia", "Corki", "Diana", "Ekko",
-    "Fizz", "Galio", "Hwei", "Irelia", "Kassadin", "Katarina", "Leblanc", "Lissandra", "Lux", "Malzahar", "Mel", "Naafiri", "Neeko",
-    "Orianna", "Pantheon", "Qiyana", "Ryze", "Smolder", "Swain", "Sylas", "Syndra", "Taliyah", "Talon", "Tristana", "TwistedFate",
-    "Veigar", "Velkoz", "Vex", "Viktor", "Vladimir", "Xerath", "Yasuo", "Yone", "Zed", "Ziggs", "Zoe"],
-  Bottom: ["Aphelios", "Ashe", "Caitlyn", "Corki", "Draven", "Ezreal", "Hwei", "Jhin", "Jinx", "Kaisa", "Kalista", "Karthus", "KogMaw",
-    "Lucian", "Mel", "MissFortune", "Nilah", "Samira", "Seraphine", "Sivir", "Smolder", "Swain", "Tristana", "Twitch", "Varus", "Vayne",
-    "Xayah", "Yasuo", "Yunara", "Zeri", "Ziggs"],
-  Support: ["Alistar", "Annie", "Bard", "Blitzcrank", "Brand", "Braum", "Camille", "Elise", "Galio", "Heimerdinger", "Hwei", "Janna",
-    "Karma", "Leona", "Lulu", "Lux", "Maokai", "Mel", "Milio", "Morgana", "Nami", "Nautilus", "Neeko", "Pantheon", "Poppy", "Pyke",
-    "Rakan", "Rell", "Renata", "Senna", "Seraphine", "Shaco", "Sona", "Soraka", "Swain", "TahmKench", "Taric", "Thresh", "Velkoz",
-    "Xerath", "Yuumi", "Zilean", "Zyra"]
-};
+// Rollen-Zuordnung kommt aus js/champions.js (gemeinsam für alle Team-Seiten)
+const ROLLEN = CHAMPS.ROLLEN;
 
 // =====================================================================
 //  ZUSTAND
@@ -698,6 +688,7 @@ function zeigeAnsicht(name) {
   ["laden", "login", "kein-zugriff", "tool"].forEach(function (n) {
     document.getElementById("ansicht-" + n).hidden = (n !== name);
   });
+  document.getElementById("teamnav").hidden = (name !== "tool");
 }
 
 function discordId(user) {

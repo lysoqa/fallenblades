@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Champion-Pools – Fallen Blades (FBL)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="css/team.css">
+<style>
+  .pools { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; }
+  @media (max-width: 520px) { .pools { grid-template-columns: 1fr; } }
+  .pool.ich { border-color: var(--rahmen); }
+  .pool h2 { margin: 0 0 14px; font-size: 26px; font-weight: 600; display: flex; align-items: baseline; gap: 10px; }
+  .pool h2 small { font-family: inherit; text-transform: none; font-size: 13px; font-weight: 400; color: var(--label); }
+
+  .stufe { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--linie); }
+  .stufe-name { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; }
+  .stufe-name strong { font-size: 14px; }
+  .stufe-name span { font-size: 12px; color: var(--label); }
+  .stufe.comfort strong { color: var(--gruen); }
+  .stufe.solide strong { color: #60A5FA; }
+  .stufe.ueben strong { color: var(--gelb); }
+  .stufe.notfall strong { color: var(--rot); }
+  .stufe .leer-text { font-size: 13px; color: var(--label); padding-top: 14px; }
+
+  /* Kleines Menü an einem eigenen Champion */
+  .chip-wrap { position: relative; }
+  .menue {
+    position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; min-width: 170px;
+    background: var(--hintergrund); border: 1px solid var(--rahmen); border-radius: 8px; padding: 6px;
+    display: flex; flex-direction: column; gap: 2px; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  .menue button { text-align: left; padding: 8px 10px; border-radius: 6px; border: 0; background: transparent; color: var(--text); cursor: pointer; font-size: 13px; }
+  .menue button:hover, .menue button:focus-visible { background: var(--karte); }
+  .menue button[aria-current="true"] { color: var(--label); cursor: default; }
+  .menue .entfernen { color: #FF6B7D; }
+
+  .suche-zeile { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 20px; }
+  .suche-zeile .feld { max-width: 320px; }
+  .treffer { font-size: 14px; color: var(--text-leise); }
+  .champ-chip.markiert { border-color: var(--akzent); color: var(--text); }
+</style>
+</head>
+<body>
+<div id="team-oben"></div>
+
+<main class="container" id="ansicht-inhalt" hidden>
+  <div class="titelzeile">
+    <div>
+      <p class="liga">Team-Bereich</p>
+      <h1 class="titel-schrift">Champion-Pools</h1>
+    </div>
+  </div>
+
+  <div class="suche-zeile">
+    <label class="label" for="wer-spielt" hidden>Wer spielt …?</label>
+    <input class="feld" id="wer-spielt" type="search" placeholder="Wer spielt …? (Champion eintippen)" autocomplete="off">
+    <span class="treffer" id="treffer" aria-live="polite"></span>
+  </div>
+
+  <div class="pools" id="pools"></div>
+  <p class="leise" style="margin-top:16px">Deinen eigenen Pool bearbeitest du direkt: „+“ fügt einen Champion hinzu, ein Klick auf einen deiner Champions verschiebt oder entfernt ihn.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<script src="js/team.js"></script>
+<script src="js/champions.js"></script>
+<script>
+const STUFEN = [
+  ["comfort", "Comfort", "jederzeit spielbar"],
+  ["solide", "Solide", "sicher genug"],
+  ["ueben", "Üben", "gerade im Training"],
+  ["notfall", "Notfall", "wenn nichts anderes geht"]
+];
+
+let eintraege = [];
+let offenesMenue = null;
+
+async function ladePools() {
+  const antwort = await TEAM.db.from("champion_pools").select("*");
+  if (antwort.error) { TEAM.hinweis("Pools konnten nicht geladen werden."); return; }
+  eintraege = antwort.data;
+  zeige();
+}
+
+function zeige() {
+  schliesseMenue();
+  const ich = TEAM.nutzer.id;
+  const personen = new Map();
+  personen.set(ich, TEAM.anzeigeName());
+  eintraege.slice().sort(function (a, b) { return (a.name || "").localeCompare(b.name || "", "de"); })
+    .forEach(function (e) { if (!personen.has(e.user_id)) personen.set(e.user_id, e.name || "Spieler"); });
+
+  const box = document.getElementById("pools");
+  box.innerHTML = "";
+  personen.forEach(function (name, userId) {
+    const eigen = userId === ich;
+    const karte = TEAM.element("section", "karte pool" + (eigen ? " ich" : ""));
+    karte.setAttribute("aria-label", "Champion-Pool von " + name);
+    const titel = TEAM.element("h2", "titel-schrift", name);
+    const pool = eintraege.filter(function (e) { return e.user_id === userId; });
+    titel.appendChild(TEAM.element("small", "", (eigen ? "dein Pool · " : "") + pool.length + " Champions"));
+    karte.appendChild(titel);
+
+    STUFEN.forEach(function (stufe) {
+      const zeile = TEAM.element("div", "stufe " + stufe[0]);
+      const label = TEAM.element("div", "stufe-name");
+      label.append(TEAM.element("strong", "", stufe[1]), TEAM.element("span", "", stufe[2]));
+      const reihe = TEAM.element("div", "chip-reihe");
+      const champs = pool.filter(function (e) { return e.stufe === stufe[0]; })
+        .sort(function (a, b) { return CHAMPS.name(a.champ_id).localeCompare(CHAMPS.name(b.champ_id), "de"); });
+
+      champs.forEach(function (e) {
+        if (eigen) {
+          const wrap = TEAM.element("div", "chip-wrap");
+          const chip = CHAMPS.chip(e.champ_id, function (ev) { ev.stopPropagation(); oeffneMenue(wrap, e); }, CHAMPS.name(e.champ_id) + " bearbeiten");
+          chip.dataset.champ = e.champ_id;
+          wrap.appendChild(chip);
+          reihe.appendChild(wrap);
+        } else {
+          const chip = CHAMPS.chip(e.champ_id);
+          chip.dataset.champ = e.champ_id;
+          reihe.appendChild(chip);
+        }
+      });
+      if (eigen) {
+        const plus = TEAM.element("button", "chip-plus", "+");
+        plus.type = "button";
+        plus.setAttribute("aria-label", "Champion zu " + stufe[1] + " hinzufügen");
+        plus.addEventListener("click", function () { fuegeHinzu(stufe); });
+        reihe.appendChild(plus);
+      } else if (!champs.length) {
+        reihe.appendChild(TEAM.element("span", "leer-text", "–"));
+      }
+      zeile.append(label, reihe);
+      karte.appendChild(zeile);
+    });
+    box.appendChild(karte);
+  });
+  markiereSuche();
+}
+
+// ----- Eigenen Pool bearbeiten -----
+async function fuegeHinzu(stufe) {
+  const vorhanden = eintraege.filter(function (e) { return e.user_id === TEAM.nutzer.id; }).map(function (e) { return e.champ_id; });
+  const id = await CHAMPS.waehle({ titel: "Champion zu „" + stufe[1] + "“ hinzufügen", ausschliessen: vorhanden });
+  if (!id) return;
+  await speichere(id, stufe[0]);
+}
+
+async function speichere(champId, stufe) {
+  const zeile = { user_id: TEAM.nutzer.id, champ_id: champId, stufe: stufe, name: TEAM.anzeigeName(), geaendert_am: new Date().toISOString() };
+  const antwort = await TEAM.db.from("champion_pools").upsert(zeile, { onConflict: "user_id,champ_id" });
+  if (antwort.error) { TEAM.hinweis("Speichern fehlgeschlagen."); return; }
+  eintraege = eintraege.filter(function (e) { return !(e.user_id === TEAM.nutzer.id && e.champ_id === champId); });
+  eintraege.push(zeile);
+  zeige();
+}
+
+async function entferne(champId) {
+  const antwort = await TEAM.db.from("champion_pools").delete().eq("user_id", TEAM.nutzer.id).eq("champ_id", champId);
+  if (antwort.error) { TEAM.hinweis("Entfernen fehlgeschlagen."); return; }
+  eintraege = eintraege.filter(function (e) { return !(e.user_id === TEAM.nutzer.id && e.champ_id === champId); });
+  zeige();
+}
+
+function oeffneMenue(wrap, eintrag) {
+  const warOffen = offenesMenue && offenesMenue.parentElement === wrap;
+  schliesseMenue();
+  if (warOffen) return;
+  const menue = TEAM.element("div", "menue");
+  menue.setAttribute("role", "menu");
+  STUFEN.forEach(function (stufe) {
+    const knopf = TEAM.element("button", "", (eintrag.stufe === stufe[0] ? "• " : "") + "Nach " + stufe[1]);
+    knopf.type = "button";
+    knopf.setAttribute("role", "menuitem");
+    if (eintrag.stufe === stufe[0]) knopf.setAttribute("aria-current", "true");
+    knopf.addEventListener("click", function (ev) { ev.stopPropagation(); if (eintrag.stufe !== stufe[0]) speichere(eintrag.champ_id, stufe[0]); else schliesseMenue(); });
+    menue.appendChild(knopf);
+  });
+  const weg = TEAM.element("button", "entfernen", "Entfernen");
+  weg.type = "button";
+  weg.setAttribute("role", "menuitem");
+  weg.addEventListener("click", function (ev) { ev.stopPropagation(); entferne(eintrag.champ_id); });
+  menue.appendChild(weg);
+  wrap.appendChild(menue);
+  offenesMenue = menue;
+  menue.querySelector("button").focus();
+}
+
+function schliesseMenue() { if (offenesMenue) { offenesMenue.remove(); offenesMenue = null; } }
+document.addEventListener("click", schliesseMenue);
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") schliesseMenue(); });
+
+// ----- "Wer spielt …?" -----
+function markiereSuche() {
+  const text = document.getElementById("wer-spielt").value.trim().toLowerCase();
+  const info = document.getElementById("treffer");
+  document.querySelectorAll(".pools .champ-chip").forEach(function (chip) {
+    const treffer = text && CHAMPS.name(chip.dataset.champ).toLowerCase().includes(text);
+    chip.classList.toggle("markiert", !!treffer);
+  });
+  if (!text) { info.textContent = ""; return; }
+  const namen = new Set();
+  eintraege.forEach(function (e) {
+    if (CHAMPS.name(e.champ_id).toLowerCase().includes(text)) {
+      const stufe = STUFEN.find(function (s) { return s[0] === e.stufe; });
+      namen.add((e.user_id === TEAM.nutzer.id ? "du" : (e.name || "Spieler")) + " (" + CHAMPS.name(e.champ_id) + ", " + stufe[1] + ")");
+    }
+  });
+  info.textContent = namen.size ? "Gefunden bei: " + Array.from(namen).join(" · ") : "Niemand hat diesen Champion im Pool.";
+}
+document.getElementById("wer-spielt").addEventListener("input", markiereSuche);
+
+TEAM.start("pools", async function () {
+  try { await CHAMPS.laden(); } catch (e) { TEAM.hinweis("Champion-Daten von Riot konnten nicht geladen werden."); }
+  await ladePools();
+});
+</script>
+</body>
+</html>

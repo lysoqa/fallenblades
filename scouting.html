@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scouting – Fallen Blades (FBL)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="css/team.css">
+<style>
+  .aufteilung { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .aufteilung { grid-template-columns: 1fr; } }
+
+  .teamliste { display: flex; flex-direction: column; gap: 8px; }
+  .neu-zeile { display: flex; gap: 8px; }
+  .team-eintrag {
+    width: 100%; text-align: left; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--linie);
+    background: var(--hintergrund); color: var(--text); cursor: pointer; font-size: 15px; font-weight: 600;
+  }
+  .team-eintrag:hover { border-color: var(--rahmen); }
+  .team-eintrag.aktiv { border-color: var(--akzent); }
+  .team-eintrag small { display: block; font-weight: 400; color: var(--label); font-size: 12px; margin-top: 2px; }
+
+  .detail { display: flex; flex-direction: column; gap: 20px; }
+  .zwei-spalten { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 640px) { .zwei-spalten { grid-template-columns: 1fr; } }
+  .knopfreihe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  h2.abschnitt { margin: 8px 0 0; font-size: 26px; font-weight: 600; }
+
+  .spielerliste { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .spieler { display: flex; flex-direction: column; gap: 12px; }
+  .spieler-kopf { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; }
+  .spieler textarea.feld { min-height: 60px; }
+  .opgg-zeile { display: flex; gap: 8px; }
+  .opgg-zeile .btn { flex: 0 0 auto; }
+
+  .draftliste { display: flex; flex-direction: column; gap: 8px; }
+  .draftliste a {
+    display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 8px;
+    border: 1px solid var(--linie); background: var(--karte); text-decoration: none;
+  }
+  .draftliste a:hover { border-color: var(--rahmen); }
+  .leer { padding: 32px; text-align: center; color: var(--text-leise); }
+</style>
+</head>
+<body>
+<div id="team-oben"></div>
+
+<main class="container" id="ansicht-inhalt" hidden>
+  <div class="titelzeile">
+    <div>
+      <p class="liga">Team-Bereich</p>
+      <h1 class="titel-schrift">Gegner-Scouting</h1>
+    </div>
+    <div class="werkzeuge">
+      <a class="btn" id="knopf-tabelle" target="_blank" rel="noopener">Google-Tabelle öffnen ↗</a>
+    </div>
+  </div>
+
+  <div class="aufteilung">
+    <!-- Linke Spalte: Liste der Gegner-Teams -->
+    <aside class="karte teamliste" aria-label="Gegner-Teams">
+      <label class="label" for="neues-team">Neues Gegner-Team</label>
+      <div class="neu-zeile">
+        <input class="feld" id="neues-team" maxlength="60" placeholder="Teamname">
+        <button type="button" class="btn btn-akzent" id="knopf-team-neu" aria-label="Team hinzufügen">+</button>
+      </div>
+      <div id="teamliste" class="teamliste"></div>
+    </aside>
+
+    <!-- Rechte Spalte: Details -->
+    <section id="detail-leer" class="karte leer">Wähle links ein Team aus oder lege ein neues an.</section>
+    <section id="detail" class="detail" hidden aria-label="Team-Details">
+      <div class="karte detail">
+        <div class="zwei-spalten">
+          <div>
+            <label class="label" for="team-name">Teamname</label>
+            <input class="feld" id="team-name" maxlength="60">
+          </div>
+          <div>
+            <label class="label" for="team-link">Link (Prime League, op.gg Multi …)</label>
+            <div class="opgg-zeile">
+              <input class="feld" id="team-link" placeholder="https://…">
+              <a class="btn" id="team-link-oeffnen" target="_blank" rel="noopener noreferrer" hidden>Öffnen ↗</a>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="label" for="team-notizen">Notizen zum Team</label>
+          <textarea class="feld" id="team-notizen" maxlength="5000" placeholder="Spielstil, Stärken, Schwächen, typische Picks …"></textarea>
+        </div>
+        <div class="knopfreihe">
+          <button type="button" class="btn btn-akzent" id="knopf-team-speichern">Team speichern</button>
+          <button type="button" class="btn btn-loeschen" id="knopf-team-loeschen">Team löschen</button>
+        </div>
+      </div>
+
+      <div class="knopfreihe" style="justify-content: space-between;">
+        <h2 class="abschnitt titel-schrift">Spieler</h2>
+        <button type="button" class="btn" id="knopf-spieler-neu">+ Spieler hinzufügen</button>
+      </div>
+      <div class="spielerliste" id="spielerliste"></div>
+
+      <h2 class="abschnitt titel-schrift">Unsere Drafts gegen dieses Team</h2>
+      <p class="leise" style="margin:0">Alle gespeicherten Drafts, bei denen der Teamname auf einer der beiden Seiten steht.</p>
+      <div class="draftliste" id="draftliste"></div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<script src="js/team.js"></script>
+<script src="js/champions.js"></script>
+<script>
+// Link zu eurer Google-Tabelle
+const TABELLE_URL = "https://docs.google.com/spreadsheets/d/1AIrkZnBM6b0TlOdAcf8WPxcQcxliuyQWU1ozyc5SP_w/edit?usp=sharing";
+const ROLLEN_LISTE = ["Top", "Jungle", "Mid", "ADC", "Support"];
+const ROLLE_ZU_FILTER = { Top: "Toplane", Jungle: "Jungle", Mid: "Midlane", ADC: "Bottom", Support: "Support" };
+
+let teams = [];
+let spieler = [];
+let drafts = [];
+let aktivesTeamId = null;
+
+document.getElementById("knopf-tabelle").href = TABELLE_URL;
+
+// ----- Laden -----
+async function ladeTeams() {
+  const antwort = await TEAM.db.from("scouting_teams").select("*").order("name");
+  if (antwort.error) { TEAM.hinweis("Teams konnten nicht geladen werden."); return; }
+  teams = antwort.data;
+  zeigeTeamliste();
+}
+
+async function ladeSpieler() {
+  const antwort = await TEAM.db.from("scouting_spieler").select("*").eq("team_id", aktivesTeamId).order("erstellt_am");
+  if (antwort.error) { TEAM.hinweis("Spieler konnten nicht geladen werden."); return; }
+  spieler = antwort.data;
+  zeigeSpieler();
+}
+
+async function ladeDrafts() {
+  const antwort = await TEAM.db.from("drafts").select("id,titel,daten,geaendert_am").order("geaendert_am", { ascending: false });
+  drafts = antwort.error ? [] : antwort.data;
+}
+
+// ----- Teamliste -----
+function zeigeTeamliste() {
+  const liste = document.getElementById("teamliste");
+  liste.innerHTML = "";
+  if (!teams.length) { liste.appendChild(TEAM.element("p", "leise", "Noch keine Teams angelegt.")); return; }
+  teams.forEach(function (t) {
+    const knopf = TEAM.element("button", "team-eintrag" + (t.id === aktivesTeamId ? " aktiv" : ""), t.name);
+    knopf.type = "button";
+    const anzahl = drafts.filter(function (d) { return passtZuTeam(d, t.name); }).length;
+    if (anzahl) knopf.appendChild(TEAM.element("small", "", anzahl + (anzahl === 1 ? " Draft" : " Drafts")));
+    knopf.addEventListener("click", function () { oeffneTeam(t.id); });
+    liste.appendChild(knopf);
+  });
+}
+
+async function oeffneTeam(id) {
+  aktivesTeamId = id;
+  const t = teams.find(function (x) { return x.id === id; });
+  if (!t) return;
+  history.replaceState(null, "", location.pathname + "?team=" + id);
+  document.getElementById("detail-leer").hidden = true;
+  document.getElementById("detail").hidden = false;
+  document.getElementById("team-name").value = t.name;
+  document.getElementById("team-link").value = t.link || "";
+  document.getElementById("team-notizen").value = t.notizen || "";
+  zeigeTeamLink();
+  zeigeTeamliste();
+  zeigeDrafts();
+  await ladeSpieler();
+}
+
+function zeigeTeamLink() {
+  const link = TEAM.sichererLink(document.getElementById("team-link").value);
+  const knopf = document.getElementById("team-link-oeffnen");
+  knopf.hidden = !link;
+  if (link) knopf.href = link;
+}
+document.getElementById("team-link").addEventListener("input", zeigeTeamLink);
+
+// ----- Team anlegen, speichern, löschen -----
+document.getElementById("knopf-team-neu").addEventListener("click", neuesTeam);
+document.getElementById("neues-team").addEventListener("keydown", function (e) { if (e.key === "Enter") neuesTeam(); });
+
+async function neuesTeam() {
+  const feld = document.getElementById("neues-team");
+  const name = feld.value.trim();
+  if (!name) { feld.focus(); return; }
+  const antwort = await TEAM.db.from("scouting_teams").insert({ name: name }).select().single();
+  if (antwort.error) { TEAM.hinweis("Team konnte nicht angelegt werden."); return; }
+  feld.value = "";
+  await ladeTeams();
+  oeffneTeam(antwort.data.id);
+}
+
+document.getElementById("knopf-team-speichern").addEventListener("click", async function () {
+  const name = document.getElementById("team-name").value.trim();
+  const linkText = document.getElementById("team-link").value.trim();
+  if (!name) { TEAM.hinweis("Bitte einen Teamnamen eingeben."); return; }
+  if (linkText && !TEAM.sichererLink(linkText)) { TEAM.hinweis("Der Link muss mit https:// beginnen."); return; }
+  const antwort = await TEAM.db.from("scouting_teams").update({
+    name: name, link: linkText, notizen: document.getElementById("team-notizen").value,
+    geaendert_am: new Date().toISOString()
+  }).eq("id", aktivesTeamId);
+  if (antwort.error) { TEAM.hinweis("Speichern fehlgeschlagen."); return; }
+  TEAM.hinweis("Team gespeichert ✓");
+  await ladeTeams();
+  zeigeDrafts();
+});
+
+TEAM.sicherheitsklick(document.getElementById("knopf-team-loeschen"), async function () {
+  const antwort = await TEAM.db.from("scouting_teams").delete().eq("id", aktivesTeamId);
+  if (antwort.error) { TEAM.hinweis("Löschen fehlgeschlagen."); return; }
+  aktivesTeamId = null;
+  history.replaceState(null, "", location.pathname);
+  document.getElementById("detail").hidden = true;
+  document.getElementById("detail-leer").hidden = false;
+  TEAM.hinweis("Team gelöscht.");
+  await ladeTeams();
+});
+
+// ----- Spieler -----
+document.getElementById("knopf-spieler-neu").addEventListener("click", async function () {
+  const antwort = await TEAM.db.from("scouting_spieler").insert({ team_id: aktivesTeamId, name: "Neuer Spieler" }).select().single();
+  if (antwort.error) { TEAM.hinweis("Spieler konnte nicht angelegt werden."); return; }
+  spieler.push(antwort.data);
+  const liste = document.getElementById("spielerliste");
+  if (spieler.length === 1) liste.innerHTML = "";
+  const karte = spielerKarte(antwort.data);
+  liste.appendChild(karte);
+  karte.querySelector("input").focus();
+});
+
+function zeigeSpieler() {
+  const liste = document.getElementById("spielerliste");
+  liste.innerHTML = "";
+  if (!spieler.length) { liste.appendChild(TEAM.element("p", "leise", "Noch keine Spieler eingetragen.")); return; }
+  const sortiert = spieler.slice().sort(function (a, b) {
+    return (ROLLEN_LISTE.indexOf(a.rolle) + 1 || 9) - (ROLLEN_LISTE.indexOf(b.rolle) + 1 || 9);
+  });
+  sortiert.forEach(function (s) { liste.appendChild(spielerKarte(s)); });
+}
+
+function spielerKarte(s) {
+  const karte = TEAM.element("article", "karte spieler");
+  const champs = Array.isArray(s.champs) ? s.champs.slice() : [];
+
+  // Rolle + Name
+  const kopf = TEAM.element("div", "spieler-kopf");
+  const rolle = document.createElement("select");
+  rolle.className = "feld";
+  rolle.setAttribute("aria-label", "Rolle");
+  [["", "Rolle"]].concat(ROLLEN_LISTE.map(function (r) { return [r, r]; })).forEach(function (o) {
+    const opt = document.createElement("option");
+    opt.value = o[0]; opt.textContent = o[1];
+    if ((s.rolle || "") === o[0]) opt.selected = true;
+    rolle.appendChild(opt);
+  });
+  const name = TEAM.element("input", "feld");
+  name.value = s.name; name.maxLength = 40; name.setAttribute("aria-label", "Spielername");
+  kopf.append(rolle, name);
+
+  // op.gg
+  const opggZeile = TEAM.element("div", "opgg-zeile");
+  const opgg = TEAM.element("input", "feld");
+  opgg.value = s.opgg || ""; opgg.placeholder = "op.gg-Link"; opgg.setAttribute("aria-label", "op.gg-Link");
+  const oeffnen = TEAM.element("a", "btn", "op.gg ↗");
+  oeffnen.target = "_blank"; oeffnen.rel = "noopener noreferrer";
+  function zeigeOpgg() { const l = TEAM.sichererLink(opgg.value); oeffnen.hidden = !l; if (l) oeffnen.href = l; }
+  opgg.addEventListener("input", zeigeOpgg);
+  zeigeOpgg();
+  opggZeile.append(opgg, oeffnen);
+
+  // Champions
+  const champLabel = TEAM.element("span", "label", "Champions (Klick auf ein Icon entfernt es)");
+  const reihe = TEAM.element("div", "chip-reihe");
+  function zeigeChamps() {
+    reihe.innerHTML = "";
+    champs.forEach(function (id, i) {
+      reihe.appendChild(CHAMPS.chip(id, function () { champs.splice(i, 1); zeigeChamps(); }, CHAMPS.name(id) + " entfernen"));
+    });
+    const plus = TEAM.element("button", "chip-plus", "+");
+    plus.type = "button";
+    plus.setAttribute("aria-label", "Champion hinzufügen");
+    plus.addEventListener("click", async function () {
+      const id = await CHAMPS.waehle({ titel: "Champion für " + (name.value || "Spieler"), ausschliessen: champs, rolle: ROLLE_ZU_FILTER[rolle.value] });
+      if (id) { champs.push(id); zeigeChamps(); }
+    });
+    reihe.appendChild(plus);
+  }
+  zeigeChamps();
+
+  // Notizen
+  const notizen = TEAM.element("textarea", "feld");
+  notizen.value = s.notizen || ""; notizen.maxLength = 2000; notizen.placeholder = "Notizen, z. B. aggressiv früh, schwach gegen Ganks …";
+  notizen.setAttribute("aria-label", "Notizen zum Spieler");
+
+  // Knöpfe
+  const knoepfe = TEAM.element("div", "knopfreihe");
+  const speichern = TEAM.element("button", "btn btn-akzent btn-klein", "Speichern");
+  speichern.type = "button";
+  speichern.addEventListener("click", async function () {
+    if (!name.value.trim()) { TEAM.hinweis("Bitte einen Namen eingeben."); return; }
+    if (opgg.value.trim() && !TEAM.sichererLink(opgg.value)) { TEAM.hinweis("Der op.gg-Link muss mit https:// beginnen."); return; }
+    const daten = { name: name.value.trim(), rolle: rolle.value || null, opgg: opgg.value.trim(), champs: champs, notizen: notizen.value };
+    const antwort = await TEAM.db.from("scouting_spieler").update(daten).eq("id", s.id);
+    if (antwort.error) { TEAM.hinweis("Speichern fehlgeschlagen."); return; }
+    Object.assign(s, daten);
+    TEAM.hinweis("Spieler gespeichert ✓");
+  });
+  const loeschen = TEAM.element("button", "btn btn-loeschen btn-klein", "Löschen");
+  loeschen.type = "button";
+  TEAM.sicherheitsklick(loeschen, async function () {
+    const antwort = await TEAM.db.from("scouting_spieler").delete().eq("id", s.id);
+    if (antwort.error) { TEAM.hinweis("Löschen fehlgeschlagen."); return; }
+    spieler = spieler.filter(function (x) { return x.id !== s.id; });
+    karte.remove();   // nur diese Karte entfernen, ungespeicherte Eingaben in anderen Karten bleiben erhalten
+    if (!spieler.length) zeigeSpieler();
+  });
+  knoepfe.append(speichern, loeschen);
+
+  karte.append(kopf, opggZeile, champLabel, reihe, notizen, knoepfe);
+  return karte;
+}
+
+// ----- Drafts gegen dieses Team -----
+function passtZuTeam(draft, teamName) {
+  const n = (teamName || "").trim().toLowerCase();
+  const d = draft.daten || {};
+  return !!n && ((d.nr || "").trim().toLowerCase() === n || (d.nb || "").trim().toLowerCase() === n);
+}
+
+function zeigeDrafts() {
+  const t = teams.find(function (x) { return x.id === aktivesTeamId; });
+  const liste = document.getElementById("draftliste");
+  liste.innerHTML = "";
+  const passend = t ? drafts.filter(function (d) { return passtZuTeam(d, t.name); }) : [];
+  if (!passend.length) {
+    liste.appendChild(TEAM.element("p", "leise", "Noch keine Drafts gegen dieses Team. Tipp: Im Draft-Tool den Teamnamen genauso schreiben wie hier."));
+    return;
+  }
+  passend.forEach(function (d) {
+    const a = document.createElement("a");
+    a.href = "draft.html?id=" + encodeURIComponent(d.id);
+    a.appendChild(TEAM.element("strong", "", d.titel));
+    a.appendChild(TEAM.element("span", "leise", new Date(d.geaendert_am).toLocaleDateString("de-DE")));
+    liste.appendChild(a);
+  });
+}
+
+// ----- Start -----
+TEAM.start("scouting", async function () {
+  await Promise.all([CHAMPS.laden().catch(function () { TEAM.hinweis("Champion-Daten von Riot konnten nicht geladen werden."); }), ladeDrafts()]);
+  await ladeTeams();
+  const gesucht = new URLSearchParams(location.search).get("team");
+  if (gesucht && teams.some(function (t) { return t.id === gesucht; })) oeffneTeam(gesucht);
+});
+</script>
+</body>
+</html>
