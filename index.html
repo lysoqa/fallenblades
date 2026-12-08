@@ -190,7 +190,7 @@
   .suchen > div { max-width: 680px; }
   /* Lesende Katze neben "Wir suchen" (Sprite-Streifen mit 8 Bildern) */
   .suchen > .katze-lesen { --groesse: 272px; flex: 0 0 auto; display: block; max-width: none; width: var(--groesse); height: var(--groesse);
-    background: url("img/katze-lesen.png") 0 0 / calc(var(--groesse) * 8) var(--groesse) no-repeat;
+    background: url("img/katze-lesen.png?v=2") 0 0 / calc(var(--groesse) * 8) var(--groesse) no-repeat;
     image-rendering: pixelated; animation: katze-lesen 1.4s steps(8) infinite; }
   @keyframes katze-lesen { to { background-position: calc(var(--groesse) * -8) 0; } }
   @media (max-width: 900px) { .suchen > .katze-lesen { --groesse: 170px; margin: 0 auto; } }
