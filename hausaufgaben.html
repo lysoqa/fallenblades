@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#D7263D">
+<title>Hausaufgaben – Fallen Blades (FBL)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="css/team.css">
+<style>
+  .aufgaben { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 16px; }
+  @media (max-width: 480px) { .aufgaben { grid-template-columns: 1fr; } }
+  .aufgabe { display: flex; flex-direction: column; gap: 12px; }
+  .aufgabe-kopf { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .rolle { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--akzent); }
+  .spieler-feld {
+    background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--text);
+    font-family: Oswald, Bahnschrift, "Arial Narrow", Impact, sans-serif; text-transform: uppercase;
+    font-size: 26px; font-weight: 600; padding: 2px 6px; margin-left: -6px; width: 100%;
+  }
+  .spieler-feld:hover { border-color: var(--rahmen); }
+  .spieler-feld:focus { outline: none; border-color: var(--text-leise); background: var(--hintergrund); }
+  .aufgabe textarea.feld { min-height: 220px; font-size: 15px; line-height: 1.6; }
+  .fuss { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .fuss .btn { flex: 0 0 auto; }
+  .stand { font-size: 13px; color: var(--label); flex: 1 1 auto; min-width: 0; }
+  .stand.ungespeichert { color: var(--gelb); }
+</style>
+</head>
+<body>
+<div id="team-oben"></div>
+
+<main class="container" id="ansicht-inhalt" hidden>
+  <div class="titelzeile">
+    <div>
+      <p class="liga">Team-Bereich</p>
+      <h1 class="titel-schrift">Hausaufgaben</h1>
+    </div>
+  </div>
+  <p class="leise" style="margin:-8px 0 20px;max-width:760px">Hier schreibt jeder für sich auf, woran er gerade arbeitet und was er noch lernen will, z. B. Matchups, Wave-Management oder Warding. Jeder im Team kann alles lesen. Den Namen ändert man mit einem Klick darauf.</p>
+
+  <div class="aufgaben" id="aufgaben"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<script src="js/team.js"></script>
+<script>
+const ROLLEN = [
+  ["top", "Toplane"],
+  ["jungle", "Jungle"],
+  ["mid", "Midlane"],
+  ["bottom", "Bottom"],
+  ["support", "Support"]
+];
+const PLATZHALTER = "z. B.\n• Matchup gegen … üben\n• Wave-Management: Freezen lernen\n• Mehr Kontrollwards kaufen\n• Ziel bis nächste Woche: …";
+
+let eintraege = {};
+
+function stempel(e) {
+  if (!e || !e.geaendert_am) return "noch nichts gespeichert";
+  const zeit = new Date(e.geaendert_am).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  return "zuletzt gespeichert " + zeit + (e.geaendert_von ? " von " + e.geaendert_von : "");
+}
+
+async function lade() {
+  const antwort = await TEAM.db.from("hausaufgaben").select("*");
+  if (antwort.error) { TEAM.hinweis("Hausaufgaben konnten nicht geladen werden."); return; }
+  eintraege = {};
+  antwort.data.forEach(function (e) { eintraege[e.rolle] = e; });
+  zeige();
+}
+
+function zeige() {
+  const box = document.getElementById("aufgaben");
+  box.innerHTML = "";
+  ROLLEN.forEach(function (r) {
+    const e = eintraege[r[0]] || { rolle: r[0], spieler: r[1], text: "" };
+    const karte = TEAM.element("section", "karte aufgabe");
+    karte.setAttribute("aria-label", "Hausaufgaben " + r[1]);
+
+    const kopf = TEAM.element("div", "aufgabe-kopf");
+    const links = TEAM.element("div");
+    links.style.flex = "1";
+    links.appendChild(TEAM.element("div", "rolle", r[1]));
+    const name = TEAM.element("input", "spieler-feld");
+    name.value = e.spieler || "";
+    name.maxLength = 40;
+    name.setAttribute("aria-label", "Spielername für " + r[1]);
+    links.appendChild(name);
+    kopf.appendChild(links);
+
+    const text = TEAM.element("textarea", "feld");
+    text.value = e.text || "";
+    text.maxLength = 5000;
+    text.placeholder = PLATZHALTER;
+    text.setAttribute("aria-label", "Hausaufgaben für " + r[1]);
+
+    const fuss = TEAM.element("div", "fuss");
+    const stand = TEAM.element("span", "stand", stempel(e));
+    const speichern = TEAM.element("button", "btn btn-akzent btn-klein", "Speichern");
+    speichern.type = "button";
+    fuss.append(stand, speichern);
+
+    function markiere() { stand.textContent = "ungespeicherte Änderungen"; stand.classList.add("ungespeichert"); }
+    name.addEventListener("input", markiere);
+    text.addEventListener("input", markiere);
+
+    async function sichern() {
+      speichern.disabled = true;
+      const daten = { spieler: name.value.trim() || r[1], text: text.value, geaendert_von: TEAM.anzeigeName(), geaendert_am: new Date().toISOString() };
+      const antwort = await TEAM.db.from("hausaufgaben").update(daten).eq("rolle", r[0]);
+      speichern.disabled = false;
+      if (antwort.error) { TEAM.hinweis("Speichern fehlgeschlagen."); return; }
+      eintraege[r[0]] = Object.assign({}, e, daten);
+      name.value = daten.spieler;
+      stand.textContent = stempel(eintraege[r[0]]);
+      stand.classList.remove("ungespeichert");
+      TEAM.hinweis(r[1] + " gespeichert ✓");
+    }
+    speichern.addEventListener("click", sichern);
+    // Strg + S speichert das Feld, in dem man gerade schreibt
+    karte.addEventListener("keydown", function (ev) {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") { ev.preventDefault(); sichern(); }
+    });
+
+    karte.append(kopf, text, fuss);
+    box.appendChild(karte);
+  });
+}
+
+// Warnung beim Verlassen, wenn noch etwas ungespeichert ist
+window.addEventListener("beforeunload", function (ev) {
+  if (document.querySelector(".stand.ungespeichert")) { ev.preventDefault(); ev.returnValue = ""; }
+});
+
+TEAM.start("hausaufgaben", async function () { await lade(); });
+</script>
+</body>
+</html>

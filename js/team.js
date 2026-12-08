@@ -16,7 +16,8 @@ const TEAM = (function () {
     ["verfuegbarkeit", "verfuegbarkeit.html", "Verfügbarkeit"],
     ["scouting", "scouting.html", "Scouting"],
     ["pools", "pools.html", "Champion-Pools"],
-    ["spiele", "spiele.html", "Spiele & VODs"]
+    ["spiele", "spiele.html", "Spiele & VODs"],
+    ["hausaufgaben", "hausaufgaben.html", "Hausaufgaben"]
   ];
 
   const LOGO = '<img src="logo-klein.png" alt="" width="29" height="48" class="logo-bild">';
