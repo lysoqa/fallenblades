@@ -13,6 +13,7 @@ const TEAM = (function () {
 
   const SEITEN = [
     ["draft", "draft.html", "Draft"],
+    ["comps", "comps.html", "Comps"],
     ["verfuegbarkeit", "verfuegbarkeit.html", "Verfügbarkeit"],
     ["scouting", "scouting.html", "Scouting"],
     ["pools", "pools.html", "Champion-Pools"],

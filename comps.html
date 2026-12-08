@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#D7263D">
+<title>Comps – Fallen Blades (FBL)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="css/team.css">
+<style>
+  .editor { display: flex; flex-direction: column; gap: 18px; margin-bottom: 32px; }
+  .editor-kopf { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+  .editor-kopf .name-box { flex: 1 1 320px; }
+  .editor-kopf .name-box .feld { font-size: 18px; font-weight: 600; }
+
+  /* Seitenwahl */
+  .seitenwahl { display: inline-flex; border: 1px solid var(--rahmen); border-radius: 8px; overflow: hidden; }
+  .seitenwahl button {
+    padding: 11px 16px; border: 0; background: transparent; color: var(--text-leise); font-weight: 600; font-size: 14px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .seitenwahl button + button { border-left: 1px solid var(--rahmen); }
+  .seitenwahl button:hover { color: var(--text); }
+  .seitenwahl button[aria-pressed="true"] { color: #fff; }
+  .seitenwahl button[data-seite="blau"][aria-pressed="true"] { background: rgba(59, 130, 246, 0.25); }
+  .seitenwahl button[data-seite="rot"][aria-pressed="true"] { background: rgba(215, 38, 61, 0.3); }
+  .seitenwahl button[data-seite="egal"][aria-pressed="true"] { background: rgba(169, 169, 178, 0.2); }
+  .punkt { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .punkt.blau { background: var(--blau); } .punkt.rot { background: var(--akzent); } .punkt.egal { background: var(--text-leise); }
+
+  /* Rollen-Spalten */
+  .rollen { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 1000px) { .rollen { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .rollen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .rolle { background: var(--hintergrund); border: 1px solid var(--linie); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
+  .rolle-name { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--akzent); }
+  .haupt { position: relative; }
+  .haupt-knopf {
+    width: 84px; height: 84px; border-radius: 10px; border: 2px dashed var(--rahmen); background: var(--platzhalter);
+    color: var(--text-leise); font-size: 30px; cursor: pointer; padding: 0; overflow: hidden; display: block;
+  }
+  .haupt-knopf.voll { border: 2px solid var(--rahmen); }
+  .haupt-knopf:hover { border-color: var(--text-leise); }
+  .haupt-knopf img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .leeren {
+    position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--rahmen);
+    background: var(--karte); color: var(--text); font-size: 14px; line-height: 20px; cursor: pointer; padding: 0;
+  }
+  .leeren:hover { border-color: var(--akzent); color: #FF6B7D; }
+  .champ-name { font-weight: 600; font-size: 15px; min-height: 20px; }
+  .pool-hinweis { font-size: 12px; min-height: 16px; color: var(--label); }
+  .pool-hinweis.comfort { color: var(--gruen); }
+  .pool-hinweis.solide { color: #60A5FA; }
+  .pool-hinweis.ueben { color: var(--gelb); }
+  .pool-hinweis.ungern { color: var(--rot); }
+  .alt-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--label); margin-top: 2px; }
+  .rolle .chip-reihe { justify-content: center; }
+  .rolle .champ-icon { width: 34px; height: 34px; }
+  .rolle .chip-plus { width: 38px; height: 38px; font-size: 18px; }
+
+  .knopfreihe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .stand { font-size: 13px; color: var(--label); margin-left: auto; }
+  .stand.ungespeichert { color: var(--gelb); }
+
+  /* Gespeicherte Comps */
+  h2.abschnitt { margin: 0 0 12px; font-size: 28px; font-weight: 600; }
+  .filterzeile { margin-bottom: 14px; }
+  .liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+  .comp-karte { display: flex; flex-direction: column; gap: 10px; cursor: default; }
+  .comp-karte.offen { border-color: var(--akzent); }
+  .comp-kopf { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .comp-kopf strong { font-size: 17px; }
+  .abzeichen { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--rahmen); color: var(--text-leise); white-space: nowrap; }
+  .mini-rollen { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .mini { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: var(--label); text-transform: uppercase; letter-spacing: 1px; }
+  .mini img, .mini .leer-icon { width: 44px; height: 44px; border-radius: 6px; background: var(--platzhalter); }
+  .meta { font-size: 13px; color: var(--text-leise); }
+</style>
+</head>
+<body>
+<div id="team-oben"></div>
+
+<main class="container" id="ansicht-inhalt" hidden>
+  <div class="titelzeile">
+    <div>
+      <p class="liga">Team-Bereich</p>
+      <h1 class="titel-schrift">Comps</h1>
+    </div>
+    <div class="werkzeuge">
+      <button type="button" class="btn" id="knopf-neu">+ Neue Comp</button>
+    </div>
+  </div>
+
+  <!-- Editor -->
+  <section class="karte editor" aria-label="Comp bearbeiten">
+    <div class="editor-kopf">
+      <div class="name-box">
+        <label class="label" for="comp-name">Name der Comp</label>
+        <input class="feld" id="comp-name" maxlength="80" placeholder="z. B. Poke & Siege, Engage-Comp, Protect the ADC …">
+      </div>
+      <div>
+        <span class="label" id="seite-label">Seite</span>
+        <div class="seitenwahl" role="group" aria-labelledby="seite-label">
+          <button type="button" data-seite="blau"><span class="punkt blau"></span>Blue Side</button>
+          <button type="button" data-seite="rot"><span class="punkt rot"></span>Red Side</button>
+          <button type="button" data-seite="egal"><span class="punkt egal"></span>Egal</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rollen" id="rollen"></div>
+
+    <div>
+      <label class="label" for="comp-notizen">Spielidee & Notizen</label>
+      <textarea class="feld" id="comp-notizen" maxlength="5000" placeholder="Win Condition, Power Spikes, worauf achten, gegen welche Comps gut/schlecht …"></textarea>
+    </div>
+
+    <div class="knopfreihe">
+      <button type="button" class="btn btn-akzent" id="knopf-speichern">Speichern</button>
+      <button type="button" class="btn" id="knopf-kopie" hidden>Als neue Comp speichern</button>
+      <button type="button" class="btn btn-loeschen" id="knopf-loeschen" hidden>Löschen</button>
+      <span class="stand" id="stand">neue Comp</span>
+    </div>
+  </section>
+
+  <!-- Gespeicherte Comps -->
+  <h2 class="abschnitt titel-schrift">Gespeicherte Comps</h2>
+  <div class="filterzeile" id="filter"></div>
+  <div class="liste" id="liste"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<script src="js/team.js"></script>
+<script src="js/champions.js"></script>
+<script>
+// Rollen: [Schlüssel in der Datenbank, Anzeigename, Rollen-Filter im Auswahlfenster]
+const ROLLEN = [
+  ["top", "Top", "Toplane"],
+  ["jungle", "Jungle", "Jungle"],
+  ["mid", "Mid", "Midlane"],
+  ["bottom", "Bottom", "Bottom"],
+  ["support", "Support", "Support"]
+];
+const SEITEN = { blau: "Blue Side", rot: "Red Side", egal: "Egal" };
+const STUFEN = { comfort: "Comfort", solide: "Solide", ueben: "Üben", ungern: "Ungern" };
+const MAX_AUSWEICH = 4;
+
+let comps = [];
+let pools = [];          // aus "Champion-Pools"
+let spielerProRolle = {}; // aus "Hausaufgaben": { top: "Name", … }
+let filterSeite = "";
+let comp = leereComp();
+let geaendert = false;
+
+function leereComp() {
+  const picks = {};
+  ROLLEN.forEach(function (r) { picks[r[0]] = { champ: null, alt: [] }; });
+  return { id: null, name: "", seite: "egal", picks: picks, notizen: "" };
+}
+
+// Gespeicherte Daten sicher in die erwartete Form bringen
+function normalisiere(eintrag) {
+  const c = leereComp();
+  c.id = eintrag.id; c.name = eintrag.name || ""; c.seite = eintrag.seite || "egal"; c.notizen = eintrag.notizen || "";
+  ROLLEN.forEach(function (r) {
+    const p = (eintrag.picks || {})[r[0]] || {};
+    c.picks[r[0]] = {
+      champ: p.champ && CHAMPS.gibt(p.champ) ? p.champ : null,
+      alt: (Array.isArray(p.alt) ? p.alt : []).filter(function (id) { return CHAMPS.gibt(id); }).slice(0, MAX_AUSWEICH)
+    };
+  });
+  return c;
+}
+
+// ----- Laden -----
+async function ladeAlles() {
+  const [a, b, c] = await Promise.all([
+    TEAM.db.from("comps").select("*").order("geaendert_am", { ascending: false }),
+    TEAM.db.from("champion_pools").select("name,champ_id,stufe"),
+    TEAM.db.from("hausaufgaben").select("rolle,spieler")
+  ]);
+  if (a.error) { TEAM.hinweis("Comps konnten nicht geladen werden."); return; }
+  comps = a.data;
+  pools = b.error ? [] : b.data;
+  spielerProRolle = {};
+  (c.error ? [] : c.data).forEach(function (h) { spielerProRolle[h.rolle] = h.spieler; });
+  zeigeListe();
+}
+
+// ----- Pool-Hinweis: Hat der Spieler dieser Rolle den Champion im Pool? -----
+function poolHinweis(rolle, champ) {
+  const spieler = spielerProRolle[rolle];
+  if (!champ || !spieler) return null;
+  const eintrag = pools.find(function (p) { return (p.name || "").toLowerCase() === spieler.toLowerCase() && p.champ_id === champ; });
+  if (eintrag) return { text: spieler + ": " + STUFEN[eintrag.stufe], klasse: eintrag.stufe };
+  const hatPool = pools.some(function (p) { return (p.name || "").toLowerCase() === spieler.toLowerCase(); });
+  return hatPool ? { text: "nicht in " + spieler + "s Pool", klasse: "" } : null;
+}
+
+// ----- Editor anzeigen -----
+function zeigeEditor() {
+  document.getElementById("comp-name").value = comp.name;
+  document.getElementById("comp-notizen").value = comp.notizen;
+  document.querySelectorAll(".seitenwahl button").forEach(function (k) { k.setAttribute("aria-pressed", k.dataset.seite === comp.seite); });
+  document.getElementById("knopf-kopie").hidden = !comp.id;
+  document.getElementById("knopf-loeschen").hidden = !comp.id;
+  document.getElementById("knopf-speichern").textContent = comp.id ? "Änderungen speichern" : "Speichern";
+  zeigeRollen();
+  zeigeStand();
+}
+
+function zeigeStand() {
+  const stand = document.getElementById("stand");
+  stand.classList.toggle("ungespeichert", geaendert);
+  stand.textContent = geaendert ? "ungespeicherte Änderungen" : (comp.id ? "gespeichert" : "neue Comp");
+}
+
+function markiere() { geaendert = true; zeigeStand(); }
+
+function benutzteHauptpicks(ausser) {
+  return ROLLEN.map(function (r) { return r[0] === ausser ? null : comp.picks[r[0]].champ; }).filter(Boolean);
+}
+
+function zeigeRollen() {
+  const box = document.getElementById("rollen");
+  box.innerHTML = "";
+  ROLLEN.forEach(function (r) {
+    const pick = comp.picks[r[0]];
+    const spalte = TEAM.element("div", "rolle");
+    spalte.appendChild(TEAM.element("div", "rolle-name", r[1]));
+
+    // Haupt-Pick
+    const haupt = TEAM.element("div", "haupt");
+    const knopf = TEAM.element("button", "haupt-knopf" + (pick.champ ? " voll" : ""));
+    knopf.type = "button";
+    knopf.setAttribute("aria-label", pick.champ ? r[1] + ": " + CHAMPS.name(pick.champ) + " – ändern" : r[1] + ": Champion wählen");
+    if (pick.champ) { const bild = document.createElement("img"); bild.src = CHAMPS.icon(pick.champ); bild.alt = ""; knopf.appendChild(bild); }
+    else knopf.textContent = "+";
+    knopf.addEventListener("click", async function () {
+      const id = await CHAMPS.waehle({ titel: r[1] + " wählen", rolle: r[2], ausschliessen: benutzteHauptpicks(r[0]).concat(pick.alt) });
+      if (id) { pick.champ = id; markiere(); zeigeRollen(); }
+    });
+    haupt.appendChild(knopf);
+    if (pick.champ) {
+      const weg = TEAM.element("button", "leeren", "×");
+      weg.type = "button";
+      weg.setAttribute("aria-label", r[1] + " leeren");
+      weg.addEventListener("click", function () { pick.champ = null; markiere(); zeigeRollen(); });
+      haupt.appendChild(weg);
+    }
+    spalte.appendChild(haupt);
+    spalte.appendChild(TEAM.element("div", "champ-name", pick.champ ? CHAMPS.name(pick.champ) : "–"));
+    const hinweis = poolHinweis(r[0], pick.champ);
+    spalte.appendChild(TEAM.element("div", "pool-hinweis " + (hinweis ? hinweis.klasse : ""), hinweis ? hinweis.text : ""));
+
+    // Ausweich-Picks
+    spalte.appendChild(TEAM.element("div", "alt-label", "Ausweich-Picks"));
+    const reihe = TEAM.element("div", "chip-reihe");
+    pick.alt.forEach(function (id, i) {
+      reihe.appendChild(CHAMPS.chip(id, function () { pick.alt.splice(i, 1); markiere(); zeigeRollen(); }, CHAMPS.name(id) + " entfernen"));
+    });
+    if (pick.alt.length < MAX_AUSWEICH) {
+      const plus = TEAM.element("button", "chip-plus", "+");
+      plus.type = "button";
+      plus.setAttribute("aria-label", "Ausweich-Pick für " + r[1] + " hinzufügen");
+      plus.addEventListener("click", async function () {
+        const id = await CHAMPS.waehle({ titel: "Ausweich-Pick " + r[1], rolle: r[2], ausschliessen: [pick.champ].concat(pick.alt).filter(Boolean) });
+        if (id) { pick.alt.push(id); markiere(); zeigeRollen(); }
+      });
+      reihe.appendChild(plus);
+    }
+    spalte.appendChild(reihe);
+    box.appendChild(spalte);
+  });
+}
+
+// ----- Liste der gespeicherten Comps -----
+function zeigeFilter() {
+  const box = document.getElementById("filter");
+  box.innerHTML = "";
+  [["", "Alle"], ["blau", "Blue Side"], ["rot", "Red Side"], ["egal", "Egal"]].forEach(function (f) {
+    const k = TEAM.element("button", "filter" + (filterSeite === f[0] ? " an" : ""), f[1]);
+    k.type = "button";
+    k.setAttribute("aria-pressed", filterSeite === f[0]);
+    k.addEventListener("click", function () { filterSeite = f[0]; zeigeFilter(); zeigeListe(); });
+    box.appendChild(k);
+  });
+}
+
+function zeigeListe() {
+  const box = document.getElementById("liste");
+  box.innerHTML = "";
+  const liste = comps.filter(function (c) { return !filterSeite || c.seite === filterSeite; });
+  if (!liste.length) { box.appendChild(TEAM.element("p", "leise", comps.length ? "Keine Comps für diese Seite." : "Noch keine Comps gespeichert.")); return; }
+  liste.forEach(function (roh) {
+    const c = normalisiere(roh);
+    const karte = TEAM.element("article", "karte comp-karte" + (c.id === comp.id ? " offen" : ""));
+    const kopf = TEAM.element("div", "comp-kopf");
+    kopf.appendChild(TEAM.element("strong", "", c.name));
+    const abz = TEAM.element("span", "abzeichen");
+    abz.append(TEAM.element("span", "punkt " + c.seite), document.createTextNode(SEITEN[c.seite]));
+    kopf.appendChild(abz);
+    karte.appendChild(kopf);
+
+    const mini = TEAM.element("div", "mini-rollen");
+    ROLLEN.forEach(function (r) {
+      const zelle = TEAM.element("div", "mini");
+      const champ = c.picks[r[0]].champ;
+      if (champ) { const bild = document.createElement("img"); bild.src = CHAMPS.icon(champ); bild.alt = CHAMPS.name(champ); bild.title = CHAMPS.name(champ); zelle.appendChild(bild); }
+      else zelle.appendChild(TEAM.element("div", "leer-icon"));
+      zelle.appendChild(document.createTextNode(r[1]));
+      mini.appendChild(zelle);
+    });
+    karte.appendChild(mini);
+
+    const meta = [new Date(roh.geaendert_am).toLocaleDateString("de-DE")];
+    if (roh.ersteller_name) meta.push("von " + roh.ersteller_name);
+    karte.appendChild(TEAM.element("div", "meta", meta.join(" · ")));
+
+    const knoepfe = TEAM.element("div", "knopfreihe");
+    const oeffnen = TEAM.element("button", "btn btn-klein", c.id === comp.id ? "Geöffnet" : "Öffnen");
+    oeffnen.type = "button";
+    oeffnen.addEventListener("click", function () { oeffne(roh); });
+    knoepfe.appendChild(oeffnen);
+    karte.appendChild(knoepfe);
+    box.appendChild(karte);
+  });
+}
+
+function oeffne(roh) {
+  if (geaendert && !bestaetigeVerwerfen()) return;
+  comp = normalisiere(roh);
+  geaendert = false;
+  history.replaceState(null, "", location.pathname + "?id=" + encodeURIComponent(comp.id));
+  zeigeEditor();
+  zeigeListe();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// Einfache Sicherheitsabfrage beim Wechseln mit ungespeicherten Änderungen
+let verwerfenBestaetigt = 0;
+function bestaetigeVerwerfen() {
+  if (Date.now() - verwerfenBestaetigt < 4000) return true;
+  verwerfenBestaetigt = Date.now();
+  TEAM.hinweis("Ungespeicherte Änderungen – nochmal klicken zum Verwerfen.");
+  return false;
+}
+
+// ----- Speichern, Kopie, Löschen -----
+function daten() {
+  return {
+    name: document.getElementById("comp-name").value.trim(),
+    seite: comp.seite,
+    picks: comp.picks,
+    notizen: document.getElementById("comp-notizen").value,
+    geaendert_am: new Date().toISOString()
+  };
+}
+
+async function speichere(alsNeu) {
+  const d = daten();
+  if (!d.name) { TEAM.hinweis("Bitte der Comp einen Namen geben."); document.getElementById("comp-name").focus(); return; }
+  let antwort;
+  if (comp.id && !alsNeu) {
+    antwort = await TEAM.db.from("comps").update(d).eq("id", comp.id).select().single();
+  } else {
+    if (alsNeu && d.name === comp.name) d.name = (d.name + " (Kopie)").slice(0, 80);
+    d.ersteller_name = TEAM.anzeigeName();
+    antwort = await TEAM.db.from("comps").insert(d).select().single();
+  }
+  if (antwort.error) { TEAM.hinweis("Speichern fehlgeschlagen."); return; }
+  comp.id = antwort.data.id;
+  comp.name = d.name;
+  geaendert = false;
+  history.replaceState(null, "", location.pathname + "?id=" + encodeURIComponent(comp.id));
+  TEAM.hinweis("Comp gespeichert ✓");
+  await ladeAlles();
+  zeigeEditor();
+}
+
+document.getElementById("knopf-speichern").addEventListener("click", function () { speichere(false); });
+document.getElementById("knopf-kopie").addEventListener("click", function () { speichere(true); });
+TEAM.sicherheitsklick(document.getElementById("knopf-loeschen"), async function () {
+  const antwort = await TEAM.db.from("comps").delete().eq("id", comp.id);
+  if (antwort.error) { TEAM.hinweis("Löschen fehlgeschlagen."); return; }
+  TEAM.hinweis("Comp gelöscht.");
+  comp = leereComp(); geaendert = false;
+  history.replaceState(null, "", location.pathname);
+  await ladeAlles();
+  zeigeEditor();
+});
+
+document.getElementById("knopf-neu").addEventListener("click", function () {
+  if (geaendert && !bestaetigeVerwerfen()) return;
+  comp = leereComp(); geaendert = false;
+  history.replaceState(null, "", location.pathname);
+  zeigeEditor(); zeigeListe();
+  document.getElementById("comp-name").focus();
+});
+
+document.querySelectorAll(".seitenwahl button").forEach(function (k) {
+  k.addEventListener("click", function () { comp.seite = k.dataset.seite; markiere(); zeigeEditor(); geaendert = true; zeigeStand(); });
+});
+document.getElementById("comp-name").addEventListener("input", function (e) { comp.name = e.target.value; markiere(); });
+document.getElementById("comp-notizen").addEventListener("input", function (e) { comp.notizen = e.target.value; markiere(); });
+document.addEventListener("keydown", function (e) {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); speichere(false); }
+});
+window.addEventListener("beforeunload", function (e) { if (geaendert) { e.preventDefault(); e.returnValue = ""; } });
+
+// ----- Start -----
+TEAM.start("comps", async function () {
+  try { await CHAMPS.laden(); } catch (e) { TEAM.hinweis("Champion-Daten von Riot konnten nicht geladen werden."); }
+  zeigeFilter();
+  await ladeAlles();
+  const gesucht = new URLSearchParams(location.search).get("id");
+  const treffer = gesucht && comps.find(function (c) { return c.id === gesucht; });
+  if (treffer) oeffne(treffer); else zeigeEditor();
+});
+</script>
+</body>
+</html>
