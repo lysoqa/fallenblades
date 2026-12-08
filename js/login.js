@@ -1,7 +1,7 @@
 // =====================================================================
 //  Team-Login in der Navigation (Startseite + About)
 //  - Nicht eingeloggt:            Menüpunkt "Login"  → draft.html
-//  - Eingeloggt + freigeschaltet: Menüpunkt "Draft"  → draft.html
+//  - Eingeloggt + freigeschaltet: Menüpunkt "Intern" → draft.html
 //  Die Login-Bibliothek wird NUR geladen, wenn schon ein Login im Browser
 //  gespeichert ist. Normale Besucher laden also nichts Zusätzliches.
 // =====================================================================
@@ -24,7 +24,7 @@
     db.auth.getSession().then(function (r) {
       if (!r.data.session) return;
       return db.rpc("ist_freigeschaltet").then(function (antwort) {
-        if (antwort.data === true) link.textContent = "Draft";
+        if (antwort.data === true) link.textContent = "Intern";
       });
     });
   };
