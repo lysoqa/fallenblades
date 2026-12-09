@@ -49,9 +49,9 @@
                 { t: "Wasser trinken, Pause", aura: 150, antwort: "Mental 100. Aura steigt." }] },
     { art: "cookie", titel: "🍪 Wir respektieren deine Lane",
       text: "Wir und unsere 1.073 Minions speichern Cookies. Mit „Alle akzeptieren“ stimmst du einem Freeze zu, den wir uns noch ausdenken.",
+      cookie: true,
       knoepfe: [{ t: "Alle akzeptieren", aura: -50, antwort: "Wave-Management an Fremde abgegeben." },
-                { t: "Alle ablehnen", aura: 0, antwort: "Abgelehnt. Die Minions sind traurig." },
-                { t: "Nur notwendige", aura: 120, klein: true, antwort: "Den kleinen Link gefunden! Respekt." }] },
+                { t: "Alle ablehnen", aura: 0, antwort: "Abgelehnt. Die Minions sind traurig." }] },
     { art: "anzeige", titel: "Wie zufrieden bist du mit deinem Support?",
       text: "Es gibt nur fünf Sterne, aber Nötskal zählt alle als „Hook verfehlt“.", sterne: true },
     { art: "warnung", titel: "⚠ 3 GREY SCREENS GEFUNDEN",
@@ -79,6 +79,12 @@
                 { t: "Farbsehtest machen", aura: 90, antwort: "Ergebnis: Sie waren rot. Wie immer." },
                 { t: "Mit Grün spielen", aura: 67, antwort: "Grün gewinnt. Das ist jetzt Meta." }] }
   ];
+
+  // „Notwendige“ Cookies hinter dem kleinen Link
+  const COOKIES = ["Flash-Cooldown-Tracking", "Ward-Verweigerungs-Statistik", "Aura-Messung", "Standort deines Junglers (unbekannt)",
+    "Lieblings-Champion (bitte nicht Yuumi)", "Bildschirmzeit (an Lysoqa)", "Salzgehalt pro Game", "Wie oft du „ff“ tippst",
+    "Excel-Tabellen-Fortschritt", "Uhrzeit deines letzten „nur noch ein Game“", "Anzahl verpasster Drachen-Calls",
+    "Wie oft du „Die Gegner sind grün“ sagst", "Lieblings-Döner nach dem Scrim", "Ladekabel-Standort"];
 
   // Bewerbungen: richtig = der Knopf mit positiver Aura
   const BEWERBUNGEN = [
@@ -190,6 +196,35 @@
   const RAD = [0, 2, 0.5, 1.5, 0, 2, 1.5, 5, 0, 1.5, 0.5, 2, 0, 1.5, 0, 2];
   const RAD_FARBE = { 0: "#2a1520", 0.5: "#5b3a9a", 1.5: "#ff9f1c", 2: "#ffd23f", 5: "#ff3d6e" };
 
+  // Aura-Shop. Preise müssen zu supabase-update-6.sql passen (dort wird beim Kauf geprüft).
+  const SHOP_RAHMEN = [
+    { id: "kreide", name: "Kreide", text: "Ein Ring wie mit Kreide auf die Minimap gemalt.", preis: 10000 },
+    { id: "pixel", name: "Pixel", text: "Blöcke in Cyan und Blau, wie aus dem Automaten.", preis: 25000 },
+    { id: "neon", name: "Neon", text: "Leuchtet grün, auch im Hellen.", preis: 50000 },
+    { id: "pastell", name: "Pastell", text: "Rosa, Mint und Flieder, ganz weich.", preis: 50000 },
+    { id: "salz", name: "Salz", text: "Lysoqa-approved. Mit echtem Salzstreuer.", preis: 67000 },
+    { id: "kaugummi", name: "Kaugummi", text: "Dick, pink und glänzend.", preis: 75000 },
+    { id: "gold", name: "Gold", text: "Für alle, die es geschafft haben.", preis: 100000 },
+    { id: "gruen", name: "Die Gegner", text: "Grün. Natürlich grün.", preis: 120000 },
+    { id: "eis", name: "Eis", text: "Frostig. Wie dein Mental nach 3 Lost.", preis: 150000 },
+    { id: "regenbogen", name: "Regenbogen", text: "Dreht sich. Einfach weil es geht.", preis: 250000 }
+  ];
+  // Reihenfolge muss zur Liste in supabase-update-6.sql passen!
+  const SHOP_SELTEN = [
+    { id: "kreidezeit", name: "Kreidezeit", text: "Ein kleiner Dino sitzt auf deinem Bild.", preis: 1500000 },
+    { id: "gewitter", name: "Gewitter", text: "Dunkle Wolken, ab und zu ein Blitz.", preis: 2000000 },
+    { id: "baron", name: "Baron", text: "Lila, gefährlich, wird ständig gestohlen.", preis: 1000000 },
+    { id: "katze", name: "Katze", text: "Die FBL-Katze schläft auf deinem Bild.", preis: 800000 },
+    { id: "krone", name: "Krone", text: "Für die Endgegner:innen.", preis: 3000000 },
+    { id: "feuer", name: "Feuer", text: "Du bist on fire. Oder dein Rechner.", preis: 1200000 }
+  ];
+  const SHOP_SKINS = [
+    { id: "skin_gruen", name: "Grüne Walzen", text: "Das Casino ist grün. Wie die Gegner.", preis: 100000 },
+    { id: "skin_retro", name: "Retro-Automat", text: "Holz, Chrom und Arcade-Gefühl.", preis: 150000 },
+    { id: "skin_gold", name: "Goldenes Casino", text: "Alles Gold. Sogar der Drehen-Knopf.", preis: 200000 }
+  ];
+  const ABZEICHEN = { salz: "🧂", eis: "❄️", kreidezeit: "🦖", gewitter: "⚡", baron: "🪱", katze: "🐈‍⬛", krone: "👑", feuer: "🔥" };
+
   // =================================================================
   //  HILFEN
   // =================================================================
@@ -234,6 +269,9 @@
   let rangListe = null, statsBox = null;
   let zeitHeute = 0, zeitlimitGezeigt = false, tageAmStueck = 1;
   let dvdFrame = null;
+  let mitBild = true;                 // false, solange Update 6 fehlt
+  let profil = { ok: false, rahmen: null, skin: null, gekauft: [] };
+  let profilBox = null;
 
   // =================================================================
   //  AURA
@@ -274,11 +312,31 @@
     ctx().hinweis("Aura wird gerade nicht gespeichert (Update 5 in Supabase ausgeführt?)");
   }
 
+  function eigenesBild() {
+    const n = ctx().nutzer;
+    return (n && n.user_metadata && n.user_metadata.avatar_url) || null;
+  }
+
+  // Ruft aura_aendern auf – mit Profilbild (Update 6) oder, falls das fehlt, ohne (Update 5)
+  async function auraRpc(delta) {
+    if (mitBild) {
+      const a = await ctx().db.rpc("aura_aendern", { delta: delta, p_name: ctx().name, p_avatar: eigenesBild() });
+      if (!a.error) return a;
+      mitBild = false;
+    }
+    return ctx().db.rpc("aura_aendern", { delta: delta, p_name: ctx().name });
+  }
+
+  async function allesSpeichern() {
+    for (let i = 0; i < 30 && syncLaeuft; i++) await new Promise(function (r) { setTimeout(r, 100); });
+    await speichern();
+  }
+
   async function speichern() {
     if (syncLaeuft || offen === 0) return;
     syncLaeuft = true;
     const d = offen; offen = 0;
-    const antwort = await ctx().db.rpc("aura_aendern", { delta: d, p_name: ctx().name });
+    const antwort = await auraRpc(d);
     syncLaeuft = false;
     if (antwort.error) { offen += d; fehlerHinweis(); return; }
     auraSetzen(Number(antwort.data) + offen);
@@ -286,14 +344,45 @@
   }
 
   async function ladeAura() {
-    const antwort = await ctx().db.rpc("aura_aendern", { delta: 0, p_name: ctx().name });
+    const antwort = await auraRpc(0);
     if (antwort.error || antwort.data === null || antwort.data === undefined) { auraSetzen(1000); fehlerHinweis(); return; }
     auraSetzen(Number(antwort.data));
+    await ladeProfil();
+  }
+
+  // Eigene Rahmen/Skins laden (geht nur mit Update 6)
+  async function ladeProfil() {
+    const ich = ctx().nutzer && ctx().nutzer.id;
+    const a = await ctx().db.from("aura").select("rahmen, casino_skin, gekauft").eq("user_id", ich);
+    if (a.error || !a.data) { profil.ok = false; zeigeProfil(); return; }
+    const z = a.data[0] || {};
+    profil = { ok: true, rahmen: z.rahmen || null, skin: z.casino_skin || null, gekauft: z.gekauft || [] };
+    zeigeProfil();
+  }
+
+  // Profilbild mit Rahmen
+  function avatar(url, rahmenId, klasse) {
+    const a = el("span", "ab-ava " + (klasse || "") + (rahmenId ? " rahmen-" + rahmenId : ""));
+    const innen = el("span", "ab-ava-innen");
+    if (url && /^https:\/\/cdn\.discordapp\.com\//.test(url)) {
+      const img = el("img"); img.src = url; img.alt = ""; img.referrerPolicy = "no-referrer"; img.loading = "lazy";
+      innen.appendChild(img);
+    } else innen.textContent = "🌙";
+    a.appendChild(innen);
+    if (ABZEICHEN[rahmenId]) a.appendChild(el("span", "ab-ava-abzeichen", ABZEICHEN[rahmenId]));
+    return a;
+  }
+
+  function zeigeProfil() {
+    if (!profilBox) return;
+    profilBox.textContent = "";
+    profilBox.appendChild(avatar(eigenesBild(), profil.rahmen, "gross"));
   }
 
   async function ladeRangliste() {
     if (!rangListe) return;
-    const antwort = await ctx().db.from("aura").select("user_id, name, punkte").order("punkte", { ascending: false }).limit(5);
+    let antwort = await ctx().db.from("aura").select("user_id, name, punkte, avatar_url, rahmen").order("punkte", { ascending: false }).limit(5);
+    if (antwort.error) antwort = await ctx().db.from("aura").select("user_id, name, punkte").order("punkte", { ascending: false }).limit(5);
     if (antwort.error || !antwort.data || !rangListe) return;
     rangListe.textContent = "";
     if (!antwort.data.length) { rangListe.appendChild(el("li", "ab-leer", "Noch niemand – sei die erste Aura!")); return; }
@@ -301,6 +390,7 @@
     antwort.data.forEach(function (z, i) {
       const li = el("li", z.user_id === ich ? "ich" : "");
       li.appendChild(el("span", "platz", i === 0 ? "👑" : String(i + 1)));
+      li.appendChild(avatar(z.avatar_url, z.rahmen, "klein"));
       li.appendChild(el("span", "name", z.name));
       li.appendChild(el("span", "punkte", zahl(z.punkte)));
       rangListe.appendChild(li);
@@ -491,9 +581,14 @@
     const p = el("aside", "ab-panel");
     p.setAttribute("aria-label", "Aura");
     const kopf = el("div", "ab-aura ab-panel-aura");
-    kopf.appendChild(el("span", "ab-stern", "✦ Aura"));
-    const wert = el("strong", "", "…"); auraAnzeigen.push(wert); kopf.appendChild(wert);
+    profilBox = el("span", "ab-profil");
+    kopf.appendChild(profilBox);
+    const auraText = el("span", "ab-panel-auratext");
+    auraText.appendChild(el("span", "ab-stern", "✦ Aura"));
+    const wert = el("strong", "", "…"); auraAnzeigen.push(wert); auraText.appendChild(wert);
+    kopf.appendChild(auraText);
     p.appendChild(kopf);
+    zeigeProfil();
     const titel = el("div", "ab-rangtitel", "");
     const balkenBox = el("div", "ab-balken"); const balken = el("span"); balkenBox.appendChild(balken);
     const zeit = el("div", "ab-statzeile", ""), tage = el("div", "ab-statzeile", "");
@@ -509,7 +604,8 @@
 
     const leiste = el("div", "ab-panel-knoepfe");
     leiste.appendChild(knopf("ab-btn ab-btn-pink", "🎰 Casino", oeffneCasino));
-    leiste.appendChild(knopf("ab-btn", "Modus aus", function () { schalten(false); }));
+    leiste.appendChild(knopf("ab-btn ab-btn-gelb", "🛍 Shop", oeffneShop));
+    leiste.appendChild(knopf("ab-btn", "Aus", function () { schalten(false); }));
     p.appendChild(leiste);
     return p;
   }
@@ -571,8 +667,71 @@
       }));
       f.appendChild(leiste);
     } else {
-      f.appendChild(knopfLeiste(f, d.knoepfe));
+      const leiste = knopfLeiste(f, d.knoepfe);
+      if (d.cookie) leiste.appendChild(knopf("ab-link", "Nur notwendige", function () { cookieDetails(f); }));
+      f.appendChild(leiste);
     }
+    return f;
+  }
+
+  // Zweiter Schritt des Cookie-Banners: 1.520 „notwendige“ Cookies
+  function cookieDetails(f) {
+    Array.from(f.children).forEach(function (kind) { if (!kind.classList.contains("ab-x")) kind.remove(); });
+    f.classList.add("cookie-liste");
+    f.appendChild(el("h4", "", "Notwendige Cookies (1.520)"));
+    const liste = el("div", "ab-cookie-liste");
+    COOKIES.forEach(function (c) {
+      const zeile = el("label", "ab-cookie-zeile");
+      const box = el("input"); box.type = "checkbox"; box.checked = true; box.disabled = true;
+      zeile.appendChild(box);
+      zeile.appendChild(el("span", "", c));
+      zeile.appendChild(el("small", "", "notwendig"));
+      liste.appendChild(zeile);
+    });
+    f.appendChild(liste);
+    const leiste = el("div", "ab-popup-knoepfe");
+    leiste.appendChild(knopf("ab-btn ab-btn-blau breit", "Auswahl speichern", function (ev) {
+      antwortGeben(f, 120, "Gespeichert: alle 1.520 notwendig. Aber du hast den kleinen Link gefunden!", ev);
+    }));
+    f.appendChild(leiste);
+  }
+
+  // Fake-Handyspiel-Werbung: Pin ziehen – wirklich spielbar
+  function popupSpiel() {
+    const f = rahmen("spiel", "Mini-Spiel", 30, "Werbung geschlossen. Stark.");
+    f.appendChild(el("span", "ab-label", "Anzeige · Spiel"));
+    f.appendChild(el("h4", "", zufall(["99 % ziehen den falschen", "Nur 1 % schaffen das!", "IQ-Test: Welchen Pin ziehst du?"])));
+    f.appendChild(el("p", "", zufall(["Rette die Katze vor der Lava!", "Rette den Toplaner vor der Lava!", "Rette den Jungler (er kommt eh nicht)!"])));
+    const feld = el("div", "ab-pin-feld");
+    const lavaLinks = Math.random() < 0.5;
+    let fertig = false;
+    function ziehen(seite, ev) {
+      if (fertig) return;
+      fertig = true;
+      feld.classList.add("gezogen-" + seite);
+      const istLava = (seite === "links") === lavaLinks;
+      const p = klickPunkt(ev, feld);
+      setTimeout(function () {
+        if (istLava) { feld.classList.add("verloren"); blase(p.x, p.y, auraAendern(-67), "99 % ziehen den falschen. Du auch."); }
+        else { feld.classList.add("gewonnen"); blase(p.x, p.y, auraAendern(150), "Gerettet! Du gehörst zum 1 %."); }
+      }, ruhig ? 0 : 750);
+    }
+    ["links", "rechts"].forEach(function (seite) {
+      const kammer = el("div", "ab-kammer " + seite);
+      const lava = (seite === "links") === lavaLinks;
+      const inhalt = el("div", "ab-inhalt " + (lava ? "lava" : "muenzen"));
+      if (!lava) for (let i = 0; i < 9; i++) inhalt.appendChild(el("i"));
+      kammer.appendChild(inhalt);
+      const pin = knopf("ab-pin " + seite, "", function (ev) { ziehen(seite, ev); });
+      pin.setAttribute("aria-label", "Pin " + seite + " ziehen");
+      kammer.appendChild(pin);
+      feld.appendChild(kammer);
+    });
+    feld.appendChild(el("div", "ab-figur"));
+    f.appendChild(feld);
+    f.appendChild(knopf("ab-store", "Level 2 im Store", function (ev) {
+      antwortGeben(f, -30, "Es gibt kein Level 2. Es gab nie ein Level 2.", ev);
+    }));
     return f;
   }
 
@@ -649,10 +808,11 @@
     if (vorgabe) f = popupKlassisch(vorgabe);
     else {
       const w = Math.random();
-      if (w < 0.32) f = popupKlassisch(zufall(POPUPS));
-      else if (w < 0.52) f = popupBewerbung(zufall(BEWERBUNGEN));
-      else if (w < 0.66) f = popupDm(zufall(DMS));
-      else if (w < 0.78) f = popupExe(zufall(EXES));
+      if (w < 0.28) f = popupKlassisch(zufall(POPUPS));
+      else if (w < 0.45) f = popupBewerbung(zufall(BEWERBUNGEN));
+      else if (w < 0.57) f = popupDm(zufall(DMS));
+      else if (w < 0.67) f = popupExe(zufall(EXES));
+      else if (w < 0.80) f = popupSpiel();
       else f = popupMeme(zufall(MEMES));
     }
     popupEbene.appendChild(f);
@@ -832,7 +992,7 @@
     if (document.getElementById("ab-casino")) return;
     let ausstehend = 0;          // Gewinn, der noch auf „Nehmen“ oder „Rad“ wartet
     const hinter = el("div", "ab-casino-hinter"); hinter.id = "ab-casino";
-    const box = el("div", "ab-casino");
+    const box = el("div", "ab-casino" + (profil.skin ? " " + profil.skin.replace("_", "-") : ""));
     box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Casino");
 
     function schliessen() {
@@ -1023,6 +1183,146 @@
   }
 
   // =================================================================
+  //  AURA-SHOP
+  // =================================================================
+  function seltenJetzt() {
+    const woche = Math.floor(Date.now() / 604800000);
+    return [SHOP_SELTEN[(woche * 2) % 6], SHOP_SELTEN[(woche * 2 + 1) % 6]];
+  }
+  function tageBisWechsel() {
+    const woche = Math.floor(Date.now() / 604800000);
+    return Math.max(1, Math.ceil(((woche + 1) * 604800000 - Date.now()) / 86400000));
+  }
+
+  function oeffneShop() {
+    if (document.getElementById("ab-shop")) return;
+    const hinter = el("div", "ab-casino-hinter"); hinter.id = "ab-shop";
+    const box = el("div", "ab-shop");
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Aura-Shop");
+    function schliessen() { hinter.remove(); }
+    hinter.schliessen = schliessen;
+    const zu = knopf("ab-x", "×", schliessen); zu.setAttribute("aria-label", "Shop schließen");
+    box.appendChild(zu);
+    const kopf = el("div", "ab-shop-kopf");
+    kopf.appendChild(el("h3", "", "🛍 Aura-Shop"));
+    const stand = el("span", "ab-shop-stand");
+    stand.appendChild(el("span", "", "✦ "));
+    const standWert = el("strong", "", aura === null ? "…" : zahl(aura)); auraAnzeigen.push(standWert);
+    stand.appendChild(standWert);
+    kopf.appendChild(stand);
+    box.appendChild(kopf);
+    box.appendChild(el("p", "ab-shop-info", "Rahmen für dein Profilbild (siehst du rechts und in der Rangliste) und Skins fürs Casino. Gekauft ist gekauft – auch seltene Rahmen bleiben dir."));
+    const meldung = el("p", "ab-shop-meldung", "");
+    box.appendChild(meldung);
+    const inhalt = el("div");
+    box.appendChild(inhalt);
+
+    function karte(item, art) {
+      const k = el("div", "ab-shop-karte" + (art === "selten" ? " selten" : ""));
+      if (art === "skin") {
+        const vorschau = el("div", "ab-skin-vorschau " + item.id.replace("_", "-"));
+        vorschau.appendChild(el("span", "", "🐈‍⬛")); vorschau.appendChild(el("span", "", "👑")); vorschau.appendChild(el("span", "", "🧂"));
+        k.appendChild(vorschau);
+      } else {
+        k.appendChild(avatar(eigenesBild(), item.id, "shop"));
+      }
+      const titel = el("div", "ab-shop-name", item.name);
+      if (art === "selten") titel.appendChild(el("span", "ab-selten", "Selten"));
+      k.appendChild(titel);
+      k.appendChild(el("p", "", item.text));
+      k.appendChild(el("div", "ab-shop-preis", "✦ " + zahl(item.preis)));
+
+      const hat = profil.gekauft.indexOf(item.id) !== -1;
+      const aktiv = art === "skin" ? profil.skin === item.id : profil.rahmen === item.id;
+      let b;
+      if (!profil.ok) {
+        b = knopf("ab-shop-btn", "Update 6 fehlt", null); b.disabled = true;
+      } else if (hat && aktiv) {
+        b = knopf("ab-shop-btn aktiv", "✓ Ausgerüstet (ablegen)", function () { ausruesten(art === "skin" ? "skin_standard" : "kein"); });
+      } else if (hat) {
+        b = knopf("ab-shop-btn", "Ausrüsten", function () { ausruesten(item.id); });
+      } else if ((aura || 0) < item.preis) {
+        b = knopf("ab-shop-btn", "Fehlen " + zahl(item.preis - (aura || 0)), null); b.disabled = true;
+      } else {
+        b = knopf("ab-shop-btn kaufen", "Kaufen", function () {
+          if (b.dataset.sicher !== "ja") {
+            b.dataset.sicher = "ja"; b.textContent = "Wirklich? −" + zahl(item.preis);
+            setTimeout(function () { if (b.isConnected) { b.dataset.sicher = ""; b.textContent = "Kaufen"; } }, 3000);
+            return;
+          }
+          kaufen(item);
+        });
+      }
+      k.appendChild(b);
+      return k;
+    }
+
+    function zeichnen() {
+      inhalt.textContent = "";
+      const s1 = el("div", "ab-shop-abschnitt");
+      s1.appendChild(el("h4", "", "Selten, nur diese Woche"));
+      s1.appendChild(el("span", "ab-shop-uhr", "⏱ wechselt in " + tageBisWechsel() + (tageBisWechsel() === 1 ? " Tag" : " Tagen")));
+      inhalt.appendChild(s1);
+      const r1 = el("div", "ab-shop-raster");
+      seltenJetzt().forEach(function (i) { r1.appendChild(karte(i, "selten")); });
+      inhalt.appendChild(r1);
+      const s2 = el("div", "ab-shop-abschnitt"); s2.appendChild(el("h4", "", "Rahmen – immer im Shop")); inhalt.appendChild(s2);
+      const r2 = el("div", "ab-shop-raster");
+      SHOP_RAHMEN.forEach(function (i) { r2.appendChild(karte(i, "rahmen")); });
+      inhalt.appendChild(r2);
+      // gekaufte seltene Rahmen aus anderen Wochen bleiben sichtbar
+      const alteSeltene = SHOP_SELTEN.filter(function (i) { return profil.gekauft.indexOf(i.id) !== -1 && seltenJetzt().indexOf(i) === -1; });
+      if (alteSeltene.length) {
+        const s4 = el("div", "ab-shop-abschnitt"); s4.appendChild(el("h4", "", "Deine seltenen Rahmen")); inhalt.appendChild(s4);
+        const r4 = el("div", "ab-shop-raster");
+        alteSeltene.forEach(function (i) { r4.appendChild(karte(i, "selten")); });
+        inhalt.appendChild(r4);
+      }
+      const s3 = el("div", "ab-shop-abschnitt"); s3.appendChild(el("h4", "", "Casino-Skins")); inhalt.appendChild(s3);
+      const r3 = el("div", "ab-shop-raster");
+      SHOP_SKINS.forEach(function (i) { r3.appendChild(karte(i, "skin")); });
+      inhalt.appendChild(r3);
+    }
+
+    async function kaufen(item) {
+      meldung.textContent = "Kaufe …"; meldung.className = "ab-shop-meldung";
+      await allesSpeichern();
+      const a = await ctx().db.rpc("aura_kaufen", { p_item: item.id });
+      if (a.error) {
+        const t = (a.error.message || "");
+        meldung.textContent = t.indexOf("Zu wenig") !== -1 ? "Zu wenig Aura (Stand wurde neu geladen)." :
+          t.indexOf("Schon gekauft") !== -1 ? "Hast du schon." :
+          t.indexOf("nicht im Shop") !== -1 ? "Dieser Rahmen ist diese Woche nicht im Shop." : "Kauf hat nicht geklappt. Ist Update 6 in Supabase ausgeführt?";
+        meldung.className = "ab-shop-meldung fehler";
+        await ladeAura();
+        zeichnen();
+        return;
+      }
+      auraSetzen(Number(a.data) + offen);
+      profil.gekauft = profil.gekauft.concat([item.id]);
+      await ausruesten(item.id, true);
+      meldung.textContent = "🎉 " + item.name + " gekauft und ausgerüstet!"; meldung.className = "ab-shop-meldung gut";
+      if (!ruhig) muenzRegen(box);
+      ladeRangliste();
+    }
+
+    async function ausruesten(id, still) {
+      const a = await ctx().db.rpc("aura_ausruesten", { p_item: id });
+      if (a.error) { meldung.textContent = "Ausrüsten hat nicht geklappt."; meldung.className = "ab-shop-meldung fehler"; return; }
+      if (id.indexOf("skin_") === 0) profil.skin = id === "skin_standard" ? null : id;
+      else profil.rahmen = id === "kein" ? null : id;
+      if (!still) { meldung.textContent = id === "kein" || id === "skin_standard" ? "Abgelegt." : "Ausgerüstet!"; meldung.className = "ab-shop-meldung gut"; }
+      zeigeProfil(); zeichnen(); ladeRangliste();
+    }
+
+    zeichnen();
+    hinter.addEventListener("click", function (e) { if (e.target === hinter) schliessen(); });
+    hinter.appendChild(box);
+    wurzel.appendChild(hinter);
+    zu.focus();
+  }
+
+  // =================================================================
   //  AN / AUS
   // =================================================================
   function schalten(neu) {
@@ -1073,12 +1373,12 @@
     speichern();
     schreib("fbl-ablenkung-zeit", heute() + "|" + zeitHeute);
     if (wurzel) wurzel.remove();
-    wurzel = null; popupEbene = null; nachrichtEbene = null; rangListe = null; statsBox = null; auraAnzeigen = [];
+    wurzel = null; popupEbene = null; nachrichtEbene = null; rangListe = null; statsBox = null; profilBox = null; auraAnzeigen = [];
   }
 
   document.addEventListener("visibilitychange", function () { if (document.hidden) speichern(); });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { const c = document.getElementById("ab-casino"); if (c && c.schliessen) c.schliessen(); }
+    if (e.key === "Escape") ["ab-casino", "ab-shop"].forEach(function (id) { const c = document.getElementById(id); if (c && c.schliessen) c.schliessen(); });
   });
 
   // =================================================================
@@ -1094,6 +1394,6 @@
     if (lies("fbl-ablenkung") === "an") schalten(true);
   }
 
-  window.ABLENKUNG = { init: init, schalten: schalten, popup: zeigePopup, nachricht: zeigeNachricht, flieger: fliegen, casino: oeffneCasino };
+  window.ABLENKUNG = { init: init, schalten: schalten, popup: zeigePopup, nachricht: zeigeNachricht, flieger: fliegen, casino: oeffneCasino, shop: oeffneShop, spiel: function () { if (popupEbene) { const f = popupSpiel(); popupEbene.appendChild(f); platziere(f); } } };
   init();
 })();
