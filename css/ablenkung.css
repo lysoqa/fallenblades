@@ -1,0 +1,171 @@
+/* =====================================================================
+   Ablenkungsmodus (Team-Bereich) – gehört zu js/ablenkung.js
+   ===================================================================== */
+.ab-schalter {
+  margin-left: auto; background: transparent; border: 0; border-bottom: 2px solid transparent;
+  color: var(--text-leise); font: inherit; font-size: 15px; padding: 14px 14px 12px; cursor: pointer;
+}
+.ab-schalter:hover { color: var(--text); }
+.ab-schalter.aktiv { color: #ff4fd8; border-bottom-color: #ff4fd8; }
+
+body.ablenkung { padding-top: 32px; }
+body.ablenkung .toast { z-index: 1000; }
+
+/* ---------- Ticker ---------- */
+.ab-ticker {
+  position: fixed; top: 0; left: 0; right: 0; height: 32px; z-index: 900;
+  display: flex; align-items: center; background: #0b0b10; border-bottom: 1px solid #2a2140;
+  font-size: 13px; font-weight: 600;
+}
+.ab-ticker-label { flex: 0 0 auto; height: 100%; display: flex; align-items: center; padding: 0 12px; background: var(--akzent); color: #fff; text-transform: uppercase; letter-spacing: 1px; font-size: 12px; }
+.ab-ticker-band { flex: 1; overflow: hidden; white-space: nowrap; }
+.ab-ticker-text { display: inline-flex; animation: ab-laufband 90s linear infinite; }
+.ab-ticker-text span { padding-right: 0; color: #e9e3ff; }
+@keyframes ab-laufband { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.ab-aura-chip {
+  flex: 0 0 auto; margin: 0 8px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+  background: #2a1830; color: #ffd84d; border: 1px solid #5a3a66; border-radius: 999px; padding: 3px 12px; font: inherit; font-size: 13px;
+}
+.ab-aura-chip strong { color: #ff4fd8; }
+.ab-aura.plus { animation: ab-plus 0.6s ease; }
+.ab-aura.minus { animation: ab-minus 0.6s ease; }
+@keyframes ab-plus { 30% { transform: scale(1.12); box-shadow: 0 0 18px #34d39988; } }
+@keyframes ab-minus { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+
+/* ---------- Katzen-Handy ---------- */
+.ab-handy {
+  position: fixed; left: 14px; bottom: 14px; z-index: 880; width: 172px; height: 330px;
+  border-radius: 26px; border: 4px solid #2c2c36; background: linear-gradient(170deg, #3b1a46, #12121a 70%);
+  box-shadow: 0 0 30px #ff4fd833; overflow: hidden; padding: 10px; font-size: 11px; color: #fff;
+}
+.ab-handy-kopf { display: flex; gap: 6px; align-items: center; }
+.ab-live { background: var(--akzent); border-radius: 4px; padding: 1px 5px; font-weight: 700; font-size: 10px; }
+.ab-zuschauer { color: #ddd; }
+.ab-katze {
+  --groesse: 128px; width: var(--groesse); height: var(--groesse); margin: 14px auto 0;
+  background: url("../img/katze-idle.png") 0 0 / calc(var(--groesse) * 8) var(--groesse) no-repeat;
+  image-rendering: pixelated; animation: ab-katze 1.1s steps(8) infinite;
+}
+.ab-katze.springt { background-image: url("../img/katze-sprung.png"); animation: ab-katze 0.9s steps(8) 1; }
+@keyframes ab-katze { from { background-position: 0 0; } to { background-position: calc(var(--groesse) * -8) 0; } }
+.ab-likes { position: absolute; right: 12px; top: 34px; color: #ff6b9a; font-weight: 700; }
+.ab-handle { font-weight: 700; margin-top: 2px; }
+.ab-caption { color: #ccc; line-height: 1.3; margin-top: 2px; }
+.ab-kommentare { list-style: none; margin: 6px 0 0; padding: 0; }
+.ab-kommentare li { line-height: 1.35; color: #e6e6e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ab-kommentare b { color: #8fd3ff; }
+
+/* ---------- Aura-Panel ---------- */
+.ab-panel {
+  position: fixed; right: 14px; bottom: 14px; z-index: 880; width: 250px;
+  background: #15111f; border: 1px solid #3a2a50; border-radius: 14px; padding: 14px;
+  box-shadow: 0 0 30px #8a3cff33; font-size: 13px;
+}
+.ab-wurzel.panel-zu .ab-panel { display: none; }
+.ab-panel-aura { display: flex; justify-content: space-between; align-items: baseline; color: #ffd84d; }
+.ab-panel-aura strong { font-size: 24px; color: #ff4fd8; }
+.ab-tipp, .ab-zeit { margin: 6px 0 0; color: var(--text-leise); font-size: 12px; line-height: 1.4; }
+.ab-titel { margin: 12px 0 6px; font-size: 14px; color: #ff4fd8; }
+.ab-rang { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ab-rang li { display: flex; gap: 8px; align-items: center; background: #1f1830; border-radius: 8px; padding: 5px 8px; }
+.ab-rang li.ich { outline: 1px solid #ff4fd8; }
+.ab-rang .platz { width: 18px; color: #8fd3ff; font-weight: 700; }
+.ab-rang .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ab-rang .punkte { color: #ff4fd8; font-weight: 700; }
+.ab-rang .ab-leer { color: var(--text-leise); }
+.ab-panel-knoepfe { display: flex; gap: 6px; margin-top: 12px; }
+.ab-panel-knoepfe .ab-btn { flex: 1; }
+
+/* ---------- Knöpfe ---------- */
+.ab-btn {
+  background: #2a2a36; color: #fff; border: 1px solid #44445a; border-radius: 8px; padding: 8px 12px;
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.ab-btn:hover { filter: brightness(1.2); }
+.ab-btn-pink { background: linear-gradient(180deg, #ff6ee0, #e02bb8); border-color: #ff6ee0; color: #1a0b18; }
+.ab-btn-blau { background: #1a73e8; border-color: #1a73e8; }
+.ab-link { background: none; border: 0; color: #777; font-size: 11px; text-decoration: underline; cursor: pointer; padding: 4px; }
+
+/* ---------- Pop-ups ---------- */
+.ab-popups { position: fixed; inset: 0; z-index: 920; pointer-events: none; }
+.ab-popup {
+  position: absolute; pointer-events: auto; width: 300px; max-width: calc(100vw - 24px);
+  background: #fff; color: #1d1d22; border-radius: 12px; padding: 16px 16px 14px;
+  box-shadow: 0 12px 40px #000a; font-size: 13px; line-height: 1.45;
+  animation: ab-rein 0.25s ease-out;
+}
+@keyframes ab-rein { from { transform: scale(0.85); opacity: 0; } }
+.ab-popup h4 { margin: 0 24px 6px 0; font-size: 16px; }
+.ab-popup p { margin: 0 0 10px; }
+.ab-popup .ab-x {
+  position: absolute; top: 6px; right: 8px; background: none; border: 0; font-size: 20px; line-height: 1;
+  color: #888; cursor: pointer; padding: 4px;
+}
+.ab-popup-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ab-popup .ab-btn { background: #eceef2; color: #1d1d22; border-color: #d0d3da; }
+.ab-label { display: inline-block; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; background: #eee; color: #555; border-radius: 4px; padding: 1px 6px; margin-bottom: 6px; }
+.ab-popup.art-anzeige { border: 3px solid #f5b400; }
+.ab-popup.art-anzeige h4 { color: #b47b00; }
+.ab-popup.art-warnung { border: 3px solid #e02424; }
+.ab-popup.art-warnung h4 { color: #c81e1e; }
+.ab-popup.art-warnung .ab-btn:first-child { background: #e02424; color: #fff; border-color: #e02424; }
+.ab-popup.art-system { background: #1e1e26; color: #eee; }
+.ab-popup.art-system .ab-btn { background: #2f2f3c; color: #fff; border-color: #4a4a5c; }
+.ab-popup.art-system .ab-x { color: #aaa; }
+.ab-popup.art-cookie .ab-btn:first-child { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+.ab-popup.art-captcha h4 { background: #4a90e2; color: #fff; margin: -16px -16px 10px; padding: 12px 40px 12px 16px; border-radius: 12px 12px 0 0; }
+.ab-popup.art-captcha .ab-x { color: #fff; }
+.ab-captcha { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 10px; }
+.ab-captcha button { font-size: 26px; padding: 8px 0; background: #f1f3f6; border: 2px solid transparent; border-radius: 6px; cursor: pointer; }
+.ab-captcha button.gewaehlt { border-color: #4a90e2; background: #dbe9fb; }
+.ab-popup-knoepfe.sterne { justify-content: center; }
+.ab-stern-knopf { background: none; border: 0; font-size: 28px; color: #c9c9c9; cursor: pointer; padding: 0 2px; }
+.ab-stern-knopf:hover { color: #f5b400; }
+
+/* ---------- Casino ---------- */
+.ab-casino-hinter { position: fixed; inset: 0; z-index: 950; background: #05040acc; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ab-casino {
+  position: relative; width: 620px; max-width: 100%; background: linear-gradient(180deg, #24123a, #140c22);
+  border: 2px solid #ff4fd8; border-radius: 18px; padding: 22px; box-shadow: 0 0 50px #ff4fd855; color: #fff;
+}
+.ab-casino .ab-x { position: absolute; top: 8px; right: 12px; background: none; border: 0; color: #ccc; font-size: 26px; cursor: pointer; }
+.ab-casino-titel { margin: 0; font-size: 22px; color: #ff4fd8; }
+.ab-casino-info { margin: 4px 0 14px; color: var(--text-leise); }
+.ab-casino-info strong { color: #ffd84d; }
+.ab-walzen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #0b0814; border-radius: 12px; padding: 8px; }
+.ab-walze {
+  height: 110px; display: flex; align-items: center; justify-content: center; font-size: 56px;
+  background: linear-gradient(180deg, #e9f6ff, #c4e4f7); border-radius: 8px;
+}
+.ab-walze.dreht { filter: blur(1.5px); }
+.ab-ergebnis { display: flex; justify-content: space-between; gap: 10px; margin: 12px 0; min-height: 26px; font-size: 18px; color: #7ff0f0; }
+.ab-ergebnis.gut strong { color: #34d399; }
+.ab-ergebnis.schlecht strong { color: #ff6b81; }
+.ab-einsaetze { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ab-einsatz {
+  background: #1d1a2c; color: #7ff0f0; border: 1px solid #3a3550; border-radius: 999px; padding: 10px 0;
+  font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.ab-einsatz.aktiv { background: #ff4fd8; color: #1a0b18; border-color: #ff4fd8; }
+.ab-einsatz.allin { color: #ff6b81; border-color: #6a3346; }
+.ab-einsatz.allin.aktiv { color: #1a0b18; }
+.ab-drehen {
+  width: 100%; margin-top: 12px; padding: 14px; border: 0; border-radius: 12px; cursor: pointer;
+  background: linear-gradient(180deg, #ff8ce6, #f02fc4); color: #1a0b18; font: inherit; font-size: 20px; font-weight: 800;
+}
+.ab-drehen:disabled { opacity: 0.6; cursor: wait; }
+.ab-casino-regeln { margin: 10px 0 0; font-size: 12px; color: var(--text-leise); text-align: center; }
+
+/* ---------- Kleine Bildschirme ---------- */
+@media (max-width: 1100px) { .ab-handy { display: none; } }
+@media (max-width: 700px) {
+  .ab-ticker-label { display: none; }
+  .ab-panel { left: 10px; right: 10px; width: auto; }
+  .ab-einsatz { font-size: 14px; padding: 8px 0; }
+  .ab-walze { height: 80px; font-size: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-ticker-text, .ab-katze, .ab-popup, .ab-aura.plus, .ab-aura.minus { animation: none; }
+}

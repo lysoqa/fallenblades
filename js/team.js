@@ -128,11 +128,23 @@ const TEAM = (function () {
       if (aktiveSeiteName === "admin") { a.className = "aktiv"; a.setAttribute("aria-current", "page"); }
       document.querySelector("#teamnav .container").appendChild(a);
     }
+    ladeAblenkung();
     if (!gestartet) {
       gestartet = true;
       try { await beiFreigabe(db, nutzer); }
       catch (fehler) { console.error(fehler); hinweis("Etwas ist schiefgelaufen. Bitte Seite neu laden."); }
     }
+  }
+
+  // ----- Ablenkungsmodus (js/ablenkung.js) nachladen – nur für freigeschaltete -----
+  function ladeAblenkung() {
+    if (document.getElementById("ablenkung-js")) { if (window.ABLENKUNG) window.ABLENKUNG.init(); return; }
+    const css = document.createElement("link");
+    css.rel = "stylesheet"; css.href = "css/ablenkung.css";
+    document.head.appendChild(css);
+    const js = document.createElement("script");
+    js.src = "js/ablenkung.js"; js.id = "ablenkung-js";
+    document.body.appendChild(js);
   }
 
   // ----- Start -----

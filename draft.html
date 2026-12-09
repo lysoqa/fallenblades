@@ -750,6 +750,12 @@ async function pruefeZugang(session) {
     a.href = "admin.html"; a.id = "nav-admin"; a.textContent = "Admin";
     document.querySelector("#teamnav .container").appendChild(a);
   }
+  // Ablenkungsmodus (js/ablenkung.js) nachladen
+  window.ABLENKUNG_KONTEXT = { db: db, nutzer: nutzer, name: anzeigeName(nutzer), hinweis: zeigeHinweis };
+  if (!document.getElementById("ablenkung-js")) {
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "css/ablenkung.css"; document.head.appendChild(css);
+    const js = document.createElement("script"); js.src = "js/ablenkung.js"; js.id = "ablenkung-js"; document.body.appendChild(js);
+  }
   if (!gestartet) {
     gestartet = true;
     await ladeChampions();
