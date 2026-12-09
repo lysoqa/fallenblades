@@ -86,6 +86,13 @@
     "Excel-Tabellen-Fortschritt", "Uhrzeit deines letzten „nur noch ein Game“", "Anzahl verpasster Drachen-Calls",
     "Wie oft du „Die Gegner sind grün“ sagst", "Lieblings-Döner nach dem Scrim", "Ladekabel-Standort"];
 
+  // Weitere Fake-Werbung
+  const WARENKORB = ["1× Control Ward (wird nie benutzt), 4× Energy, 1× Gaming-Stuhl mit Salzstreuer-Halterung.",
+    "1× Tastatur ohne Q-Taste (Flash-Schutz), 2× Mousepad „Die Gegner sind grün“, 1× Excel-Kurs.",
+    "3× Ersatz-Jungler, 1× Ward-Abo, 1× Toplaner (Lieferzeit: unbekannt)."];
+  const DOWNLOADS = ["Draft_final_v2_NEU(1)_wirklich_final.xlsx · 4,2 MB", "Scouting_Gegner_GRUEN.pdf · 6,7 MB",
+    "Excel-Tabelle_Nr15_bitte_ausfuellen.xlsx · 1,1 MB", "VOD-Review_nur_deine_Tode.mp4 · 67 GB"];
+
   // Bewerbungen: richtig = der Knopf mit positiver Aura
   const BEWERBUNGEN = [
     { name: "xXTopGott2009Xx", rolle: "Top", rang: "Iron 4", main: "Teemo",
@@ -735,6 +742,67 @@
     return f;
   }
 
+  // „Dein Warenkorb wartet“ – Schließen geht erst nach Countdown
+  function popupWarenkorb() {
+    const f = rahmen("orange", "Dein Warenkorb wartet", 0, "Weggeklickt.");
+    const x = f.querySelector(".ab-x"); x.hidden = true;
+    f.appendChild(el("span", "ab-label", "Anzeige"));
+    f.appendChild(el("h4", "", "Dein Warenkorb wartet"));
+    f.appendChild(el("p", "", zufall(WARENKORB) + " Nur noch 2 Minuten reserviert."));
+    f.appendChild(knopf("ab-gross-btn orange", "Zur Kasse", function (ev) { antwortGeben(f, -100, "Bestellt. Lieferung: nie. Aura: weg.", ev); }));
+    const zu = knopf("ab-countdown-btn", "", function (ev) { antwortGeben(f, 60, "Geduldig gewartet und nichts gekauft. Stark.", ev); });
+    zu.disabled = true;
+    const rechts = el("div", "ab-popup-knoepfe rechts"); rechts.appendChild(zu); f.appendChild(rechts);
+    let rest = 3;
+    zu.textContent = "Schließen in 3 s";
+    function tick() {
+      if (!f.isConnected) return;
+      if (rest > 0) { zu.textContent = "Schließen in " + rest + " s"; rest -= 1; setTimeout(tick, 1000); }
+      else { zu.textContent = "Schließen"; zu.disabled = false; }
+    }
+    setTimeout(tick, 50);   // erst starten, wenn das Fenster auf der Seite ist
+    return f;
+  }
+
+  // „Dein Download ist bereit“ – drei Download-Knöpfe, alle Fake
+  function popupDownload() {
+    const f = rahmen("gruen-anzeige", "Dein Download ist bereit", 100, "Richtig: Drei Download-Knöpfe sind nie echt.");
+    f.appendChild(el("span", "ab-label", "Anzeige"));
+    f.appendChild(el("h4", "", "Dein Download ist bereit"));
+    f.appendChild(el("p", "ab-datei", zufall(DOWNLOADS)));
+    const antworten = ["Du hast 3 Browser-Toolbars installiert. (Nicht wirklich.)", "Download gestartet: virus_final_final.exe", "Das war eine Werbung. Natürlich."];
+    for (let i = 0; i < 3; i++) {
+      f.appendChild(knopf("ab-gross-btn gruen", "⬇ DOWNLOAD", function (ev) { antwortGeben(f, -80, antworten[i], ev); }));
+    }
+    return f;
+  }
+
+  // Rabattcode – kopiert wirklich, bringt aber nichts
+  function popupRabatt() {
+    const code = zufall(["FBL67", "AZUBI67", "GRUEN67", "SALZ67"]);
+    const f = rahmen("orange", "Rabattcode", 10, "Rabatt verpasst. Es gab ihn eh nicht.");
+    f.appendChild(el("span", "ab-label", "Anzeige"));
+    f.appendChild(el("h4", "", "Rabattcode: " + code));
+    f.appendChild(el("p", "", "67 % auf alles, was es nicht gibt. Gilt nicht im Champ Select, nicht bei Riot und nicht freitags."));
+    f.appendChild(knopf("ab-gross-btn orange", "Code kopieren", function (ev) {
+      try { if (navigator.clipboard) navigator.clipboard.writeText(code).catch(function () {}); } catch (e) { /* egal */ }
+      antwortGeben(f, 5, "„" + code + "“ kopiert. Wofür? Niemand weiß es.", ev);
+    }));
+    return f;
+  }
+
+  // „Ton läuft im Hintergrund“ – es läuft natürlich nichts
+  function popupTon() {
+    const f = rahmen("rot-anzeige", "Ton läuft im Hintergrund", 0, "Ignoriert. Die „Musik“ läuft weiter. (Tut sie nicht.)");
+    f.appendChild(el("span", "ab-label", "Anzeige"));
+    const h = el("h4", "", "Ton läuft im Hintergrund ");
+    h.appendChild(el("span", "ab-lautsprecher", "🔊"));
+    f.appendChild(h);
+    f.appendChild(el("p", "", zufall(["Diese Anzeige spielt gerade leise Musik. Ausmachen?", "Im Hintergrund läuft „Baron-Steal-Remix (Lofi)“. Ausmachen?", "Hier läuft gerade ein Coach, der „Wards!“ ruft. Ausmachen?"])));
+    f.appendChild(knopf("ab-gross-btn rot", "🔇 Ton aus", function (ev) { antwortGeben(f, 20, "Es lief gar nichts. Aber gut reagiert.", ev); }));
+    return f;
+  }
+
   function popupBewerbung(d) {
     const f = rahmen("bewerbung", "Neue Bewerbung", 0, "Ungelesen gelöscht. Die Katze ist enttäuscht.");
     f.appendChild(el("span", "ab-label", "📄 Neue Bewerbung"));
@@ -808,11 +876,15 @@
     if (vorgabe) f = popupKlassisch(vorgabe);
     else {
       const w = Math.random();
-      if (w < 0.28) f = popupKlassisch(zufall(POPUPS));
-      else if (w < 0.45) f = popupBewerbung(zufall(BEWERBUNGEN));
-      else if (w < 0.57) f = popupDm(zufall(DMS));
-      else if (w < 0.67) f = popupExe(zufall(EXES));
-      else if (w < 0.80) f = popupSpiel();
+      if (w < 0.22) f = popupKlassisch(zufall(POPUPS));
+      else if (w < 0.36) f = popupBewerbung(zufall(BEWERBUNGEN));
+      else if (w < 0.46) f = popupDm(zufall(DMS));
+      else if (w < 0.54) f = popupExe(zufall(EXES));
+      else if (w < 0.64) f = popupSpiel();
+      else if (w < 0.68) f = popupWarenkorb();
+      else if (w < 0.73) f = popupDownload();
+      else if (w < 0.77) f = popupRabatt();
+      else if (w < 0.81) f = popupTon();
       else f = popupMeme(zufall(MEMES));
     }
     popupEbene.appendChild(f);
@@ -906,6 +978,33 @@
 
   function planeFlieger() {
     timer.push(setTimeout(function () { fliegen(); if (an) planeFlieger(); }, 16000 + Math.random() * 18000));
+  }
+
+  // =================================================================
+  //  AURA-DROPS – kleine Belohnung, wer schnell klickt
+  // =================================================================
+  function auraDrop() {
+    if (!an || !wurzel || document.hidden) return;
+    const menge = zufall([5, 5, 10, 10, 15, 20, 25, 67]);
+    const d = el("button", "ab-drop"); d.type = "button";
+    d.appendChild(el("span", "ab-drop-icon", "✦"));
+    const t = el("span", "ab-drop-text");
+    t.appendChild(el("strong", "", "+" + menge + " Aura"));
+    t.appendChild(el("small", "", zufall(["schnell!", "fang mich!", "nur kurz!", "gratis!"])));
+    d.appendChild(t);
+    d.style.left = Math.round(20 + Math.random() * Math.max(10, window.innerWidth - 220)) + "px";
+    d.style.top = Math.round(60 + Math.random() * Math.max(10, window.innerHeight - 160)) + "px";
+    d.addEventListener("click", function (ev) {
+      if (d.dataset.weg) return; d.dataset.weg = "1";
+      blase(ev.clientX, ev.clientY, auraAendern(menge), zufall(["Gefangen!", "Schnell wie Flash.", "Reflexe: Challenger."]));
+      d.remove();
+    });
+    wurzel.appendChild(d);
+    setTimeout(function () { if (d.isConnected) { d.classList.add("weg"); setTimeout(function () { d.remove(); }, 300); } }, 3500);
+  }
+
+  function planeDrop() {
+    timer.push(setTimeout(function () { auraDrop(); if (an) planeDrop(); }, 15000 + Math.random() * 25000));
   }
 
   // =================================================================
@@ -1360,7 +1459,7 @@
     timer.push(setTimeout(function () { zeigePopup(); }, 2500));
     timer.push(setTimeout(zeigeNachricht, 6000));
     timer.push(setTimeout(fliegen, 4000));
-    planePopup(); planeNachricht(); planeFlieger();
+    planePopup(); planeNachricht(); planeFlieger(); planeDrop();
   }
 
   function stoppen() {
@@ -1394,6 +1493,8 @@
     if (lies("fbl-ablenkung") === "an") schalten(true);
   }
 
-  window.ABLENKUNG = { init: init, schalten: schalten, popup: zeigePopup, nachricht: zeigeNachricht, flieger: fliegen, casino: oeffneCasino, shop: oeffneShop, spiel: function () { if (popupEbene) { const f = popupSpiel(); popupEbene.appendChild(f); platziere(f); } } };
+  window.ABLENKUNG = { init: init, schalten: schalten, popup: zeigePopup, nachricht: zeigeNachricht, flieger: fliegen, casino: oeffneCasino, shop: oeffneShop, drop: auraDrop,
+    extra: function (n) { if (!popupEbene) return; const f = [popupWarenkorb, popupDownload, popupRabatt, popupTon][n](); popupEbene.appendChild(f); platziere(f); },
+    spiel: function () { if (popupEbene) { const f = popupSpiel(); popupEbene.appendChild(f); platziere(f); } } };
   init();
 })();

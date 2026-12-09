@@ -548,3 +548,36 @@ body.ablenkung .toast { z-index: 1000; }
 .ab-panel-auratext { flex-wrap: wrap; gap: 0 8px; }
 .ab-panel-auratext strong { font-size: 22px; white-space: nowrap; }
 .ab-panel-knoepfe .ab-btn { white-space: nowrap; padding: 8px 8px; font-size: 12px; }
+
+/* =====================================================================
+   Teil 4: weitere Werbung + Aura-Drops
+   ===================================================================== */
+.ab-popup.art-orange { background: linear-gradient(180deg, #fff7ef, #fff); border: 2px solid #ffb27a; }
+.ab-popup.art-orange h4 { color: #c2410c; font-size: 18px; }
+.ab-popup.art-gruen-anzeige { border: 2px solid #22a33a; }
+.ab-popup.art-gruen-anzeige h4 { color: #15803d; font-size: 18px; }
+.ab-popup.art-rot-anzeige { border: 2px solid #ffb3b3; }
+.ab-popup.art-rot-anzeige h4 { color: #c81e1e; font-size: 18px; }
+.ab-datei { word-break: break-all; font-family: Consolas, monospace; font-size: 12px; }
+.ab-gross-btn { display: block; width: 100%; margin-top: 8px; padding: 12px; border: 0; border-radius: 10px; font-size: 16px; font-weight: 800; color: #fff; cursor: pointer; transition: transform 0.1s; }
+.ab-gross-btn:active { transform: translateY(2px); }
+.ab-gross-btn.orange { background: linear-gradient(180deg, #ff8a2a, #f06400); box-shadow: 0 4px 0 #b34700; }
+.ab-gross-btn.gruen { background: linear-gradient(180deg, #2fb84a, #1e9235); box-shadow: 0 4px 0 #13651f; }
+.ab-gross-btn.rot { background: linear-gradient(180deg, #ff5a4f, #e0241a); box-shadow: 0 4px 0 #9c140d; }
+.ab-countdown-btn { margin-top: 10px; background: #8a8a8a; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.ab-countdown-btn:disabled { cursor: not-allowed; opacity: 0.85; }
+.ab-countdown-btn:not(:disabled) { background: #444; }
+.ab-lautsprecher { display: inline-block; animation: ab-wackel 0.8s ease-in-out infinite; }
+
+.ab-drop {
+  position: fixed; z-index: 925; display: flex; align-items: center; gap: 10px; cursor: pointer;
+  background: linear-gradient(180deg, #ffd84d, #ffb300); border: 3px solid #fff3b0; border-radius: 14px; padding: 8px 18px 8px 10px;
+  color: #3a2600; box-shadow: 0 0 24px #ffd84daa, 0 6px 16px #0008; animation: ab-drop-rein 0.4s cubic-bezier(.2,1.6,.4,1), ab-drop-puls 0.8s ease-in-out 0.4s infinite;
+}
+.ab-drop.weg { animation: ab-weg 0.3s ease-in forwards; }
+@keyframes ab-drop-rein { from { transform: scale(0.3) rotate(-10deg); opacity: 0; } }
+@keyframes ab-drop-puls { 50% { transform: scale(1.06); box-shadow: 0 0 36px #ffd84d, 0 6px 16px #0008; } }
+.ab-drop-icon { width: 34px; height: 34px; border-radius: 50%; background: #fff3c4; display: grid; place-items: center; font-size: 18px; color: #f5a400; }
+.ab-drop-text { display: flex; flex-direction: column; line-height: 1.1; text-align: left; }
+.ab-drop-text strong { font-size: 17px; }
+.ab-drop-text small { font-size: 11px; opacity: 0.8; }
