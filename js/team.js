@@ -140,10 +140,10 @@ const TEAM = (function () {
   function ladeAblenkung() {
     if (document.getElementById("ablenkung-js")) { if (window.ABLENKUNG) window.ABLENKUNG.init(); return; }
     const css = document.createElement("link");
-    css.rel = "stylesheet"; css.href = "css/ablenkung.css?v=5";
+    css.rel = "stylesheet"; css.href = "css/ablenkung.css?v=6";
     document.head.appendChild(css);
     const js = document.createElement("script");
-    js.src = "js/ablenkung.js?v=5"; js.id = "ablenkung-js";
+    js.src = "js/ablenkung.js?v=6"; js.id = "ablenkung-js";
     document.body.appendChild(js);
   }
 

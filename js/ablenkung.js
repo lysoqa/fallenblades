@@ -195,6 +195,25 @@
     { typ: "minions", text: ["Satisfying Last Hits (100 % CS)", "Minion-Wave ASMR", "Freeze, aber satisfying"] }
   ];
 
+  // Clips fürs zweite Handy (rechts)
+  const CLIPS_RECHTS = [
+    { typ: "disco",   text: ["Wenn das Scrim gewonnen ist 🕺", "Team nach dem ersten Prime-League-Sieg", "Lysoqa, wenn jemand die Excel ausfüllt"] },
+    { typ: "chat",    text: ["POV: Team-Chat 5 Minuten vor dem Scrim"] },
+    { typ: "quiz",    text: ["Welcher Champ bist du?", "Dein Main laut Sternzeichen", "Wen pickst du heute?"] },
+    { typ: "wetter",  text: ["Wetterbericht für Summoner's Rift"] },
+    { typ: "rezept",  text: ["Rezept: Salz (Lysoqa-Style)"] },
+    { typ: "wand",    text: ["Flash in die Wand – Compilation", "Ich beim Versuch, über die Wand zu flashen", "Jungler-Pathing, aber ehrlich"] },
+    { typ: "fakten",  text: ["3 Fakten, die du nicht wusstest"] },
+    { typ: "tierliste", text: ["Tierliste: Ausreden nach einem Lost"] }
+  ];
+  const CHAT = [["Lysoqa", "Scrim in 5 Min, alle da?"], ["Nötskal", "1 Boss noch"], ["MuF", "bin da"], ["Lichtwer", "hab neue combo"],
+                ["Top", "…"], ["Lysoqa", "Top???"], ["MuF", "ich geh top"], ["Lichtwer", "dann wer jungle"], ["Nötskal", "die gegner sind grün btw"]];
+  const QUIZ = ["Jhin", "Bel'Veth", "Hwei", "Rell", "Teemo", "Yuumi", "Hecarim", "Syndra", "Nautilus", "Kai'Sa"];
+  const FAKTEN = [["Jhin hat 4 Schüsse.", "Lysoqa trifft davon 3.", "Der 4. ist Kunst."],
+                  ["Wards sind kostenlos.", "Trotzdem kauft sie niemand.", "Forscher ratlos."],
+                  ["Baron hat 0 Freunde.", "Weil ihn jeder klaut.", "Traurig eigentlich."]];
+  const TIERLISTE = [["S", "Lag"], ["A", "Mein Jungler"], ["B", "Die Gegner waren grün"], ["C", "Ich hatte kein Flash"], ["F", "Mein Fehler"]];
+
   const SYMBOLE = ["⚔️", "🐈‍⬛", "🧂", "💀", "🛡️", "👑"];
   const EINSAETZE = [10, 67, 100, 667, 1000, 6700, 67000, "all"];
   const VERLOREN = ["Das Rad hat Hunger.", "Gegen den Baron verloren.", "Int erkannt.", "Riot sagt nein.",
@@ -469,7 +488,7 @@
       const karte = el("div", "ab-reddit");
       const kopf = el("div", "ab-reddit-kopf");
       kopf.appendChild(el("span", "ab-reddit-logo", "r/"));
-      kopf.appendChild(el("span", "", zufall(["r/PrimeLeague", "r/Azubis", "r/LeagueDE"])));
+      kopf.appendChild(el("span", "", zufall(["r/PrimeLeague", "r/JhinMains", "r/LeagueDE", "r/BelVethMains"])));
       karte.appendChild(kopf);
       karte.appendChild(el("strong", "", text));
       karte.appendChild(el("div", "ab-reddit-fuss", "▲ " + (10 + Math.floor(Math.random() * 30)) + ",4 Tsd.  💬 " + (100 + Math.floor(Math.random() * 900)) + "  ↗ Teilen"));
@@ -492,6 +511,69 @@
       clip.appendChild(el("div", "ab-untertitel", text));
       clip.appendChild(el("div", "ab-katze-sprung"));
       for (let i = 0; i < 4; i++) { const h = el("span", "ab-clip-herz", "❤"); h.style.left = (25 + i * 15) + "%"; h.style.animationDelay = (i * 0.5) + "s"; clip.appendChild(h); }
+    } else if (c.typ === "disco") {
+      clip.appendChild(el("div", "ab-untertitel", text));
+      clip.appendChild(el("div", "ab-disco-kugel", "🪩"));
+      for (let i = 0; i < 3; i++) clip.appendChild(el("span", "ab-spot s" + i));
+      clip.appendChild(el("div", "ab-katze-tanz"));
+    } else if (c.typ === "chat") {
+      clip.appendChild(el("div", "ab-untertitel", text));
+      const verlauf = el("div", "ab-chatverlauf");
+      clip.appendChild(verlauf);
+      CHAT.forEach(function (m, i) {
+        setTimeout(function () {
+          if (!verlauf.isConnected && i > 0) return;
+          const z = el("div", "ab-chatzeile");
+          z.appendChild(el("b", "", m[0])); z.appendChild(el("span", "", m[1]));
+          verlauf.appendChild(z);
+          while (verlauf.children.length > 6) verlauf.removeChild(verlauf.firstChild);
+        }, ruhig ? 0 : 300 + i * 700);
+      });
+    } else if (c.typ === "quiz") {
+      clip.appendChild(el("div", "ab-untertitel", text));
+      const name = el("div", "ab-quiz", "?");
+      clip.appendChild(name);
+      const ende = zufall(QUIZ);
+      let n = 0;
+      const iv = setInterval(function () {
+        n += 1;
+        if (!name.isConnected && n > 1) { clearInterval(iv); return; }
+        if (n > 22 || ruhig) { clearInterval(iv); name.textContent = "Du bist: " + ende; name.classList.add("fertig"); return; }
+        name.textContent = zufall(QUIZ);
+      }, 120);
+    } else if (c.typ === "wetter") {
+      clip.appendChild(el("div", "ab-untertitel", text));
+      const karte = el("div", "ab-wetter");
+      [["Toplane", "🌫", "Nebel, kein Toplaner"], ["Jungle", "🌧", "Gank-Wahrscheinlichkeit 3 %"], ["Midlane", "⛈", "Hwei-Combos möglich"], ["Botlane", "🧂", "100 % Salz"], ["Gegner", "🟢", "grün"]]
+        .forEach(function (w) { const z = el("div", "ab-wetterzeile"); z.appendChild(el("span", "", w[1])); z.appendChild(el("b", "", w[0])); z.appendChild(el("small", "", w[2])); karte.appendChild(z); });
+      clip.appendChild(karte);
+    } else if (c.typ === "rezept") {
+      clip.appendChild(el("div", "ab-untertitel", text));
+      const liste = el("ol", "ab-rezept");
+      ["Salz", "mehr Salz", "Game verlieren", "noch mehr Salz 🧂", "„ff 15“ tippen", "servieren"].forEach(function (z, i) {
+        const li = el("li", "", z); li.style.animationDelay = (ruhig ? 0 : 0.4 + i * 0.8) + "s"; liste.appendChild(li);
+      });
+      clip.appendChild(liste);
+      clip.appendChild(el("div", "ab-salzstreuer", "🧂"));
+    } else if (c.typ === "wand") {
+      clip.appendChild(el("div", "ab-untertitel", text));
+      clip.appendChild(el("div", "ab-wand"));
+      clip.appendChild(el("div", "ab-katze-wand"));
+      clip.appendChild(el("div", "ab-flash", "FLASH"));
+    } else if (c.typ === "fakten") {
+      clip.appendChild(el("div", "ab-untertitel", text));
+      const f = zufall(FAKTEN);
+      const box = el("div", "ab-fakten");
+      f.forEach(function (z, i) { const d = el("div", "ab-fakt", (i + 1) + ". " + z); d.style.animationDelay = (ruhig ? 0 : 0.5 + i * 1.5) + "s"; box.appendChild(d); });
+      clip.appendChild(box);
+    } else if (c.typ === "tierliste") {
+      clip.appendChild(el("div", "ab-untertitel", text));
+      const box = el("div", "ab-tierliste");
+      TIERLISTE.forEach(function (t, i) {
+        const z = el("div", "ab-tier t" + t[0]); z.appendChild(el("b", "", t[0])); z.appendChild(el("span", "", t[1]));
+        z.style.animationDelay = (ruhig ? 0 : 0.3 + i * 0.9) + "s"; box.appendChild(z);
+      });
+      clip.appendChild(box);
     } else if (c.typ === "minions") {
       clip.appendChild(el("div", "ab-untertitel", text));
       const reihe = el("div", "ab-minions");
@@ -502,8 +584,8 @@
     return clip;
   }
 
-  function baueHandy() {
-    const box = el("div", "ab-handy-box");
+  function baueHandy(clips, seite) {
+    const box = el("div", "ab-handy-box " + seite);
     const h = el("div", "ab-handy");
     h.setAttribute("aria-hidden", "true");
     const kopf = el("div", "ab-handy-kopf");
@@ -515,13 +597,13 @@
     h.appendChild(bildschirm);
     const teil = el("span", "ab-teil", "");
     h.appendChild(teil);
-    const seite = el("div", "ab-seitenleiste");
+    const leisteRechts = el("div", "ab-seitenleiste");
     const likes = el("span", "", "");
-    seite.appendChild(el("span", "ab-avatar", "🐈‍⬛"));
-    seite.appendChild(likes);
-    seite.appendChild(el("span", "", "💬"));
-    seite.appendChild(el("span", "", "↗"));
-    h.appendChild(seite);
+    leisteRechts.appendChild(el("span", "ab-avatar", seite === "rechts" ? "📺" : "🐈‍⬛"));
+    leisteRechts.appendChild(likes);
+    leisteRechts.appendChild(el("span", "", "💬"));
+    leisteRechts.appendChild(el("span", "", "↗"));
+    h.appendChild(leisteRechts);
     const unten = el("div", "ab-handy-unten");
     const handle = el("div", "ab-handle", "@katze.fbl");
     unten.appendChild(handle);
@@ -541,15 +623,16 @@
     leiste.appendChild(knopf("ab-mini", "⏭", function () { naechsterClip(); }));
     box.appendChild(leiste);
 
-    let nr = Math.floor(Math.random() * CLIPS.length);
+    let nr = Math.floor(Math.random() * clips.length);
     let zahlZuschauer = 9000 + Math.floor(Math.random() * 9000);
     let likeZahl = 120000 + Math.floor(Math.random() * 50000);
     function naechsterClip() {
-      nr = (nr + 1) % CLIPS.length;
+      nr = (nr + 1) % clips.length;
       const alt = bildschirm.firstChild;
-      bildschirm.appendChild(baueClip(CLIPS[nr]));
+      bildschirm.appendChild(baueClip(clips[nr]));
       teil.textContent = "Teil " + (1 + Math.floor(Math.random() * 3)) + "/3";
-      handle.textContent = zufall(["@katze.fbl", "@fbl.clips", "@brainrot.rift", "@jng.diff.tv", "@salz.lysoqa"]);
+      handle.textContent = seite === "rechts" ? zufall(["@rift.news", "@fbl.highlights", "@jhin.4.schuss", "@baron.stealer", "@gruene.gegner"])
+                                              : zufall(["@katze.fbl", "@fbl.clips", "@brainrot.rift", "@jng.diff.tv", "@salz.lysoqa"]);
       if (alt) { alt.classList.add("raus"); setTimeout(function () { alt.remove(); }, ruhig ? 0 : 450); }
     }
     function tick() {
@@ -565,7 +648,7 @@
     }
     naechsterClip(); tick();
     timer.push(setInterval(tick, 2200));
-    timer.push(setInterval(naechsterClip, 7000));
+    timer.push(setInterval(naechsterClip, seite === "rechts" ? 8000 : 7000));
     return box;
   }
 
@@ -779,7 +862,7 @@
 
   // Rabattcode – kopiert wirklich, bringt aber nichts
   function popupRabatt() {
-    const code = zufall(["FBL67", "AZUBI67", "GRUEN67", "SALZ67"]);
+    const code = zufall(["FBL67", "GRUEN67", "SALZ4LIFE", "JNGDIFF", "WARDS4FREE", "BARON67", "FF15", "VIERTERSCHUSS"]);
     const f = rahmen("orange", "Rabattcode", 10, "Rabatt verpasst. Es gab ihn eh nicht.");
     f.appendChild(el("span", "ab-label", "Anzeige"));
     f.appendChild(el("h4", "", "Rabattcode: " + code));
@@ -868,25 +951,43 @@
     return f;
   }
 
+  // Gemischter Stapel: Jedes Pop-up kommt einmal dran, bevor sich etwas wiederholt.
+  // Außerdem nie zweimal dieselbe Art direkt hintereinander.
+  let stapel = [], letzteArt = "";
+  function neuerStapel() {
+    const s = [];
+    POPUPS.forEach(function (d) { s.push({ art: "klassisch", bau: function () { return popupKlassisch(d); } }); });
+    BEWERBUNGEN.forEach(function (d) { s.push({ art: "bewerbung", bau: function () { return popupBewerbung(d); } }); });
+    DMS.forEach(function (d) { s.push({ art: "dm", bau: function () { return popupDm(d); } }); });
+    EXES.forEach(function (d) { s.push({ art: "exe", bau: function () { return popupExe(d); } }); });
+    MEMES.forEach(function (d) { s.push({ art: "meme", bau: function () { return popupMeme(d); } }); });
+    for (let i = 0; i < 3; i++) s.push({ art: "spiel", bau: popupSpiel });
+    s.push({ art: "warenkorb", bau: popupWarenkorb }, { art: "download", bau: popupDownload },
+           { art: "rabatt", bau: popupRabatt }, { art: "ton", bau: popupTon });
+    for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = s[i]; s[i] = s[j]; s[j] = t; }
+    return s;
+  }
+  function naechstesPopup() {
+    if (!stapel.length) stapel = neuerStapel();
+    let i = stapel.findIndex(function (e) { return e.art !== letzteArt; });
+    if (i === -1) i = 0;
+    const e = stapel.splice(i, 1)[0];
+    letzteArt = e.art;
+    return e.bau();
+  }
+
+  let nachrichtenStapel = [];
+  function naechsteNachricht() {
+    if (!nachrichtenStapel.length) nachrichtenStapel = NACHRICHTEN.slice().sort(function () { return Math.random() - 0.5; });
+    return nachrichtenStapel.pop();
+  }
+
   function zeigePopup(vorgabe) {
     if (!an || !popupEbene) return;
     const max = window.innerWidth < 700 ? 1 : 3;
     if (popupEbene.children.length >= max) return;
     let f;
-    if (vorgabe) f = popupKlassisch(vorgabe);
-    else {
-      const w = Math.random();
-      if (w < 0.22) f = popupKlassisch(zufall(POPUPS));
-      else if (w < 0.36) f = popupBewerbung(zufall(BEWERBUNGEN));
-      else if (w < 0.46) f = popupDm(zufall(DMS));
-      else if (w < 0.54) f = popupExe(zufall(EXES));
-      else if (w < 0.64) f = popupSpiel();
-      else if (w < 0.68) f = popupWarenkorb();
-      else if (w < 0.73) f = popupDownload();
-      else if (w < 0.77) f = popupRabatt();
-      else if (w < 0.81) f = popupTon();
-      else f = popupMeme(zufall(MEMES));
-    }
+    f = vorgabe ? popupKlassisch(vorgabe) : naechstesPopup();
     popupEbene.appendChild(f);
     platziere(f);
   }
@@ -903,7 +1004,7 @@
   // =================================================================
   function zeigeNachricht() {
     if (!an || !nachrichtEbene || document.hidden) return;
-    const n = zufall(NACHRICHTEN);
+    const n = naechsteNachricht();
     const k = el("button", "ab-nachricht"); k.type = "button";
     k.appendChild(el("span", "ab-n-icon", "💬"));
     const inhalt = el("span", "ab-n-inhalt");
@@ -1443,7 +1544,8 @@
     wurzel = el("div", "ab-wurzel");
     if (window.innerWidth < 900) wurzel.classList.add("panel-zu");
     wurzel.appendChild(baueTicker());
-    wurzel.appendChild(baueHandy());
+    wurzel.appendChild(baueHandy(CLIPS, "links"));
+    wurzel.appendChild(baueHandy(CLIPS_RECHTS, "rechts"));
     wurzel.appendChild(bauePanel());
     nachrichtEbene = el("div", "ab-nachrichten");
     wurzel.appendChild(nachrichtEbene);
